@@ -1,12 +1,47 @@
 transactions = [ # declara que é uma lista
 ]
-
+income_categories = [
+    "Salário",
+    "Freelance",
+    "Investimentos",
+    "Vendas",
+    "Cashback",
+    "Outros"
+]
+expense_categories = [
+    "Moradia",
+    "Alimentação",
+    "Transporte",
+    "Saúde",
+    "Educação",
+    "Lazer",
+    "Assinaturas",
+    "Compras",
+    "Outros"
+]
 
 while True:
+    
     transaction = { # declara que é um dicionário
     "description": "",
     "amount": 0.0,
     }
+    
+    transaction_type = input("Seu registro é uma Receita ou uma Despesa?").upper()
+
+    while transaction_type != "RECEITA" and transaction_type != "DESPESA":
+        print("Por favor escolha uma opção válida.")
+        transaction_type = input("Seu registro é uma Receita ou uma Despesa?").upper()
+
+    if transaction_type == "RECEITA":
+        print("Escolha uma categoria:")
+        for index, category in enumerate(income_categories, start=1):
+            print(index, category)
+    elif transaction_type == "DESPESA":
+        print("Escolha uma categoria:")
+        for index, category in enumerate(expense_categories, start=1):
+            print(index, category)
+
     description = input("Digite a descrição da transação: ") # recebe o input do usuário e armazena na variável description
     amount = float(input("Digite o valor da transação: ")) # recebe o input do usuário, converte pra float e armazena na variável amount
     transaction["description"] = description # passa o valor da variável description para a chave do dicionário transaction
