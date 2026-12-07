@@ -39,37 +39,50 @@ while True:
 
         # escolha de categoria do registro
 
+            # receita
+
     if transaction_type == "RECEITA":
         print("Escolha uma categoria:")
         for index, category in enumerate(income_categories, start=1): # esse for com o index e category traz a lista enumerada, o enumerate faz isso, o start faz ela aparecer do número 1 e não 0
             print(index, category)
         while True: #repete a seleção de categorias
-            category_choice = int(input())
-            total_categories = len(income_categories) # o len retorna a quantidade de elementos da lista, no caso 6, a variável é atribuída com o valor (6)
-            if category_choice > total_categories: # if pra caso digite um número maior que 6
+            try: # try pra pegar erros no input das categorias
+                category_choice = int(input())
+                total_categories = len(income_categories) # o len retorna a quantidade de elementos da lista, no caso 6, a variável é atribuída com o valor (6)
+                if category_choice > total_categories: # if pra caso digite um número maior que 6
+                    print("Por favor escolha uma opção válida")
+                    continue
+                elif category_choice < 1: #elseif pra caso seja menor que 6
+                    print("Por favor escolha uma opção válida")
+                    continue
+                selected_category = income_categories[category_choice -1] # faz o índice da lista começar pelo número 1 e não 0 / diferente do start do enumerate que só faz a demonstração / valor só é atribuído depois que a conversão pra int e a validação do if acontecerem
+                break # quebra o loop de seleção de categorias
+            except ValueError: # retorno caso pegue o erro
                 print("Por favor escolha uma opção válida")
                 continue
-            elif category_choice < 1: #elseif pra caso seja menor que 6
-                print("Por favor escolha uma opção válida")
-                continue
-            selected_category = income_categories[category_choice -1] # faz o índice da lista começar pelo número 1 e não 0 / diferente do start do enumerate que só faz a demonstração
-            break # quebra o loop de seleção de categorias
+
+            # despesa / considerar comentários da receita iguais para esse, a única coisa que altera é a lista (expense_categories)
 
     elif transaction_type == "DESPESA":
         print("Escolha uma categoria:")
         for index, category in enumerate(expense_categories, start=1):
             print(index, category)
-        while True:    
-            category_choice = int(input())
-            total_categories = len(expense_categories) # esse len é da outra lista, no caso ele passa o valor 9 para a variável
-            if category_choice > total_categories:
+        while True: 
+            try: 
+                category_choice = int(input())
+                total_categories = len(expense_categories) # esse len é da outra lista, no caso ele passa o valor 9 para a variável
+                if category_choice > total_categories:
+                    print("Por favor escolha uma opção válida")
+                    continue
+                elif category_choice < 1:
+                    print("Por favor escolha uma opção válida")
+                    continue
+                selected_category = expense_categories[category_choice -1]
+                break
+            except ValueError:
                 print("Por favor escolha uma opção válida")
                 continue
-            elif category_choice < 1:
-                print("Por favor escolha uma opção válida")
-                continue
-            selected_category = expense_categories[category_choice -1]
-            break
+
     
     transaction["category"] = selected_category # passa o valor da variável selected_category para a chave do dicionário transaction
     transaction["type"] = transaction_type # passa o valor da variável type para a chave do dicionário transaction
