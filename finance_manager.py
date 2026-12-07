@@ -28,6 +28,7 @@ while True:
     "description": "",
     "amount": 0.0,
     "category": "",
+    "type": ""
     }
 
     transaction_type = input("Seu registro é uma Receita ou uma Despesa?").upper()
@@ -35,6 +36,8 @@ while True:
     while transaction_type != "RECEITA" and transaction_type != "DESPESA":
         print("Por favor escolha uma opção válida.")
         transaction_type = input("Seu registro é uma Receita ou uma Despesa?").upper()
+
+        # escolha de categoria do registro
 
     if transaction_type == "RECEITA":
         print("Escolha uma categoria:")
@@ -48,8 +51,9 @@ while True:
             print(index, category)
         category_choice = int(input())
         selected_category = expense_categories[category_choice -1]
-    transaction["category"] = selected_category
-
+    transaction["category"] = selected_category # passa o valor da variável selected_category para a chave do dicionário transaction
+    transaction["type"] = transaction_type
+        # descriçao e valor do registro
 
     description = input("Digite a descrição da transação: ") # recebe o input do usuário e armazena na variável description
     amount = float(input("Digite o valor da transação: ")) # recebe o input do usuário, converte pra float e armazena na variável amount
@@ -58,6 +62,8 @@ while True:
 
     # adiciona o dicionário transaction à lista transactions
     transactions.append(transaction)
+
+        # loop de novo registro
 
     new_transaction = input("Deseja fazer um novo registro?").upper() # pergunta de um novo registro
     
@@ -74,6 +80,6 @@ while True:
 
 # loop para percorrer cada descrição de transação na lista
 for current_transaction in transactions:
-    print(current_transaction["description"], current_transaction["amount"], current_transaction["category"]) # traz a descrição, valor e categproa de cada transação na lista transactions
+    print(current_transaction["description"], current_transaction["amount"], current_transaction["category"], current_transaction["type"]) # traz a descrição, valor e categproa de cada transação na lista transactions
 
 
