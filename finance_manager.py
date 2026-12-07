@@ -34,8 +34,8 @@ while True:
     transaction_type = input("Seu registro é uma Receita ou uma Despesa?").upper()
 
     while transaction_type != "RECEITA" and transaction_type != "DESPESA":
-        print("Por favor escolha uma opção válida.")
-        transaction_type = input("Seu registro é uma Receita ou uma Despesa?").upper()
+        print("Por favor escolha uma opção válida.\n")
+        transaction_type = input("Seu registro é uma Receita ou uma Despesa?\n").upper()
 
         # escolha de categoria do registro
 
@@ -53,22 +53,30 @@ while True:
         selected_category = expense_categories[category_choice -1]
     transaction["category"] = selected_category # passa o valor da variável selected_category para a chave do dicionário transaction
     transaction["type"] = transaction_type
-        # descriçao e valor do registro
 
-    description = input("Digite a descrição da transação: ") # recebe o input do usuário e armazena na variável description
-    amount = float(input("Digite o valor da transação: ")) # recebe o input do usuário, converte pra float e armazena na variável amount
+        # descriçao e valor do registro
+    description = input("Digite a descrição da transação: ") # recebe a descrição e armazena em description
+    while description == "": # while para detectar se a descrição está vazia
+        description = input("Por favor digite uma descrição\n")  # solicita uma nova descrição caso vazia e atualiza o valor de description
+    
+    amount = (input("Digite o valor da transação: ")) # recebe o input do usuário como string e armazena em amount
+    while amount == "": # while para detectar se o valor está vazio
+        amount = (input("Por favor digite um valor\n")) # solicita um novo valor caso vazio e atualiza o valor de amount 
+    amount = float(amount) # momento em que acontece a conversão do valor de amount para float
+    
+    # atualiza os valores das chaves
+  
     transaction["description"] = description # passa o valor da variável description para a chave do dicionário transaction
     transaction["amount"] = amount # passa o valor da variável amount para a chave do dicionário transaction
-
+  
     # adiciona o dicionário transaction à lista transactions
     transactions.append(transaction)
 
         # loop de novo registro
-
-    new_transaction = input("Deseja fazer um novo registro?").upper() # pergunta de um novo registro
+    new_transaction = input("Deseja fazer um novo registro?\n").upper() # pergunta de um novo registro
     
     while new_transaction != "S" and new_transaction != "N": # loop pra verificação de novo registro
-        new_transaction = input("Por favor escolha uma opção válida.").upper()
+        new_transaction = input("Por favor escolha uma opção válida.\n").upper()
             
     if new_transaction == "S": # if pra voltar
         continue
