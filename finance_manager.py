@@ -43,18 +43,39 @@ while True:
         print("Escolha uma categoria:")
         for index, category in enumerate(income_categories, start=1): # esse for com o index e category traz a lista enumerada, o enumerate faz isso, o start faz ela aparecer do número 1 e não 0
             print(index, category)
-        category_choice = int(input())
-        selected_category = income_categories[category_choice -1] # faz o índice da lista começar pelo número 1 e não 0 / diferente do start do enumerate que só faz a demonstração
+        while True: #repete a seleção de categorias
+            category_choice = int(input())
+            total_categories = len(income_categories) # o len retorna a quantidade de elementos da lista, no caso 6, a variável é atribuída com o valor (6)
+            if category_choice > total_categories: # if pra caso digite um número maior que 6
+                print("Por favor escolha uma opção válida")
+                continue
+            elif category_choice < 1: #elseif pra caso seja menor que 6
+                print("Por favor escolha uma opção válida")
+                continue
+            selected_category = income_categories[category_choice -1] # faz o índice da lista começar pelo número 1 e não 0 / diferente do start do enumerate que só faz a demonstração
+            break # quebra o loop de seleção de categorias
+
     elif transaction_type == "DESPESA":
         print("Escolha uma categoria:")
         for index, category in enumerate(expense_categories, start=1):
             print(index, category)
-        category_choice = int(input())
-        selected_category = expense_categories[category_choice -1]
+        while True:    
+            category_choice = int(input())
+            total_categories = len(expense_categories) # esse len é da outra lista, no caso ele passa o valor 9 para a variável
+            if category_choice > total_categories:
+                print("Por favor escolha uma opção válida")
+                continue
+            elif category_choice < 1:
+                print("Por favor escolha uma opção válida")
+                continue
+            selected_category = expense_categories[category_choice -1]
+            break
+    
     transaction["category"] = selected_category # passa o valor da variável selected_category para a chave do dicionário transaction
-    transaction["type"] = transaction_type
+    transaction["type"] = transaction_type # passa o valor da variável type para a chave do dicionário transaction
 
         # descriçao e valor do registro
+
     description = input("Digite a descrição da transação: ") # recebe a descrição e armazena em description
     while description == "": # while para detectar se a descrição está vazia
         description = input("Por favor digite uma descrição\n")  # solicita uma nova descrição caso vazia e atualiza o valor de description
@@ -82,6 +103,7 @@ while True:
     transactions.append(transaction)
 
         # loop de novo registro
+
     new_transaction = input("Deseja fazer um novo registro?\n").upper() # pergunta de um novo registro
     
     while new_transaction != "S" and new_transaction != "N": # loop pra verificação de novo registro
