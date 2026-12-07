@@ -27,6 +27,7 @@ while True:
     transaction = { # declara que é um dicionário
     "description": "",
     "amount": 0.0,
+    "category": "",
     }
 
     transaction_type = input("Seu registro é uma Receita ou uma Despesa?").upper()
@@ -37,16 +38,17 @@ while True:
 
     if transaction_type == "RECEITA":
         print("Escolha uma categoria:")
-        for index, category in enumerate(income_categories, start=1): # esse for com o index e category traz a lista enumerada, o enumerate faz isso, o start faz ela começar do número 1 e não 0
+        for index, category in enumerate(income_categories, start=1): # esse for com o index e category traz a lista enumerada, o enumerate faz isso, o start faz ela aparecer do número 1 e não 0
             print(index, category)
         category_choice = int(input())
-        selected_category = income_categories[category_choice -1]
+        selected_category = income_categories[category_choice -1] # faz o índice da lista começar pelo número 1 e não 0 / diferente do start do enumerate que só faz a demonstração
     elif transaction_type == "DESPESA":
         print("Escolha uma categoria:")
         for index, category in enumerate(expense_categories, start=1):
             print(index, category)
         category_choice = int(input())
         selected_category = expense_categories[category_choice -1]
+    transaction["category"] = selected_category
 
 
     description = input("Digite a descrição da transação: ") # recebe o input do usuário e armazena na variável description
@@ -72,6 +74,6 @@ while True:
 
 # loop para percorrer cada descrição de transação na lista
 for current_transaction in transactions:
-    print(current_transaction["description"], current_transaction["amount"]) # traz a descrição e o valorde cada transação na lista transactions
+    print(current_transaction["description"], current_transaction["amount"], current_transaction["category"]) # traz a descrição, valor e categproa de cada transação na lista transactions
 
 
