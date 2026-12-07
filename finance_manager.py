@@ -31,7 +31,7 @@ while True:
     "type": ""
     }
 
-    transaction_type = input("Seu registro é uma Receita ou uma Despesa?").upper()
+    transaction_type = input("Seu registro é uma Receita ou uma Despesa? ").upper()
 
     while transaction_type != "RECEITA" and transaction_type != "DESPESA":
         print("Por favor escolha uma opção válida.\n")
@@ -58,12 +58,21 @@ while True:
     description = input("Digite a descrição da transação: ") # recebe a descrição e armazena em description
     while description == "": # while para detectar se a descrição está vazia
         description = input("Por favor digite uma descrição\n")  # solicita uma nova descrição caso vazia e atualiza o valor de description
+
+    # informa o valor do registro
     
-    amount = (input("Digite o valor da transação: ")) # recebe o input do usuário como string e armazena em amount
-    while amount == "": # while para detectar se o valor está vazio
-        amount = (input("Por favor digite um valor\n")) # solicita um novo valor caso vazio e atualiza o valor de amount 
-    amount = float(amount) # momento em que acontece a conversão do valor de amount para float
+    while True: # while para detectar se o valor é válido
+        try:
+            amount = (input("Digite o valor da transação: ")) # recebe o input do usuário como string e armazena em amount
+            if amount == "":
+                print("Por favor digite um valor")
+                continue # repetição do loop caso o valor seja uma string vazia
+            amount = float(amount) # momento em que acontece a conversão do valor de amount para float
+            break # término do loop caso consiga converter o valor da string para float
+        except ValueError: 
+            print("Valor inválido") # mensagem que aparece caso a conversão do float falhe
     
+        
     # atualiza os valores das chaves
   
     transaction["description"] = description # passa o valor da variável description para a chave do dicionário transaction
