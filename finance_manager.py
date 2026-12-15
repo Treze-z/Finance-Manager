@@ -99,14 +99,18 @@ while True:
         try:
             amount = (input("Digite o valor da transação: ")) # recebe o input do usuário como string e armazena em amount
             if amount == "":
-                print("Por favor digite um valor")
+                print("Por favor digite um valor.")
                 continue # repetição do loop caso o valor seja uma string vazia
             amount = float(amount) # momento em que acontece a conversão do valor de amount para float
-            break # término do loop caso consiga converter o valor da string para float
+            if amount <= 0:
+                print("Por favor digite um valor válido.")
+                continue
+            elif amount > 0:
+                break # término do loop caso consiga converter o valor da string para float
         except ValueError: 
             print("Valor inválido") # mensagem que aparece caso a conversão do float falhe
     
-        
+    
     # atualiza os valores das chaves
   
     transaction["description"] = description # passa o valor da variável description para a chave do dicionário transaction
@@ -132,6 +136,6 @@ while True:
 
 # loop para percorrer cada descrição de transação na lista
 for current_transaction in transactions:
-    print(current_transaction["description"], current_transaction["amount"], current_transaction["category"], current_transaction["type"]) # traz a descrição, valor e categproa de cada transação na lista transactions
+    print(current_transaction["description"], current_transaction["amount"], current_transaction["category"], current_transaction["type"].capitalize()) # traz a descrição, valor e categproa de cada transação na lista transactions
 
 
