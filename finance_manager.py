@@ -89,9 +89,9 @@ while True:
 
         # descriçao e valor do registro
 
-    description = input("Digite a descrição da transação: ") # recebe a descrição e armazena em description
+    description = input("Digite a descrição da transação: ").strip() # recebe a descrição e armazena em description
     while description == "": # while para detectar se a descrição está vazia
-        description = input("Por favor digite uma descrição\n")  # solicita uma nova descrição caso vazia e atualiza o valor de description
+        description = input("Por favor digite uma descrição válida.\n").strip()  # solicita uma nova descrição caso vazia e atualiza o valor de description
 
     # informa o valor do registro
     
@@ -130,9 +130,6 @@ while True:
         continue
     elif new_transaction == "N": # elseif pra terminar
          break
-
-
-
 
 # loop para percorrer cada descrição de transação na lista
 for current_transaction in transactions:
