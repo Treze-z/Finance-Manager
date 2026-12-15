@@ -1,3 +1,5 @@
+import datetime
+
 transactions = [ # declara que é uma lista
 ]
 
@@ -22,13 +24,24 @@ expense_categories = [
     "Outros"
 ]
 
+payment_methods = [
+    "Dinheiro",
+    "Pix",
+    "Cartão de débito",
+    "Cartão de crédito",
+    "Transferência bancária",
+    "Outos"
+]
+
 while True:
     
     transaction = { # declara que é um dicionário
     "description": "",
     "amount": 0.0,
     "category": "",
-    "type": ""
+    "type": "",
+    "date": "",
+    "payment_method": ""
     }
 
     transaction_type = input("Seu registro é uma Receita ou uma Despesa? ").upper()
@@ -109,13 +122,46 @@ while True:
                 break # término do loop caso consiga converter o valor da string para float
         except ValueError: 
             print("Valor inválido") # mensagem que aparece caso a conversão do float falhe
+
+    # informa uma data
     
-    
+    while True: 
+        try:
+            date = (input("Digite uma data: "))
+            convertDate = datetime.datetime.strptime(date, "%d/%m/%Y") # converte o valor do input de string em datetime, corrige para o valor de data correto
+            date = convertDate
+            break
+        except ValueError:
+            print("Por favor insira uma data válida.")
+            continue
+
+    # informa um método de pagamento
+
+    print("Por favor, selecione um método de pagamento") 
+    for index, payment_category in enumerate(payment_methods, start=1): # esse for é identico ao de seleção de categorias, adaptei somente para a nova lista payment_methods 
+        print(index, payment_category)
+    while True: 
+        try: 
+            payment_choice = int(input())
+            total_methods = len(payment_methods) 
+            if payment_choice > total_methods: 
+                print("Por favor escolha uma opção válida.")
+                continue
+            elif payment_choice < 1: 
+                print("Por favor escolha uma opção válida.")
+                continue
+            selected_method = payment_methods[payment_choice -1] 
+        except ValueError: 
+            print("Por favor escolha uma opção válida.")
+            continue
+        break
+
     # atualiza os valores das chaves
   
     transaction["description"] = description # passa o valor da variável description para a chave do dicionário transaction
     transaction["amount"] = amount # passa o valor da variável amount para a chave do dicionário transaction
-  
+    transaction["date"] = date # passa o valor corrigido em forma de datetime para a chave do dicionário transaction
+    transaction["payment_method"] = selected_method # passa o valor do métood de pagamento escolhido para a chave do dicionário transaction
     # adiciona o dicionário transaction à lista transactions
     transactions.append(transaction)
 
@@ -133,6 +179,6 @@ while True:
 
 # loop para percorrer cada descrição de transação na lista
 for current_transaction in transactions:
-    print(current_transaction["description"], current_transaction["amount"], current_transaction["category"], current_transaction["type"].capitalize()) # traz a descrição, valor e categproa de cada transação na lista transactions
+    print(current_transaction["description"], current_transaction["amount"], current_transaction["category"], current_transaction["type"].capitalize(), current_transaction["date"].strftime("%d/%m/%Y"), current_transaction["payment_method"]) # traz a descrição, valor e categproa de cada transação na lista transactions
 
 
