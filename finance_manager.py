@@ -30,7 +30,7 @@ payment_methods = [
     "Cartão de débito",
     "Cartão de crédito",
     "Transferência bancária",
-    "Outos"
+    "Outros"
 ]
 
 while True:
