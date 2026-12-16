@@ -179,9 +179,6 @@ while True:
     sql_connection = sqlite3.connect("Database/finance_manager.db") # faz a conexão com o banco do sqlite
     sql_cursor = sql_connection.cursor() # permite executar os comandos do SQL e recupera os resultados
 
-
-    # uv run python finance_manager.py
-
     # adiciona o dicionário transaction à lista transactions
     transactions.append(transaction)
 
@@ -207,10 +204,15 @@ while True:
         continue
     elif new_transaction == "N": # elseif pra terminar
          break
-    
+
+    # salva o conteúdo para não ser perdido
+
+sql_cursor.execute("SELECT * FROM transactions ORDER BY id ASC")
+saved_transactions = sql_cursor.fetchall()
 
 # loop para percorrer cada descrição de transação na lista
-for current_transaction in transactions:
-    print(current_transaction["description"], current_transaction["amount"], current_transaction["category"], current_transaction["type"].capitalize(), current_transaction["date"].strftime("%d/%m/%Y"), current_transaction["payment_method"]) # traz a descrição, valor e categproa de cada transação na lista transactions
+for current_transaction in saved_transactions:
+    display_amount = Decimal(current_transaction[2])/100
+    print(current_transaction[1], display_amount, current_transaction[3], current_transaction[4].capitalize(), current_transaction[5], current_transaction[6]) # traz a descrição, valor e categproa de cada transação na lista transactions
 
 
