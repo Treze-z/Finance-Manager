@@ -104,6 +104,9 @@ while True:
             if not amount.is_finite(): # verificação se não é um número infinito
                 print("Por favor digite um valor válido.")
                 continue
+            if amount > Decimal("92233720368547758.07"):
+                print("Valor máximo excedido")
+                continue
             decimal_amount = amount.quantize(Decimal("0.01")) # corrige a seleção para um número decimal de 2 casas
             if amount != decimal_amount:
                 print("Por favor, utilize no máximo duas casas decimais")
@@ -191,6 +194,8 @@ for current_transaction in saved_transactions:
     display_amount = Decimal(current_transaction[2])/100
     display_date = datetime.datetime.strptime(current_transaction[5], "%Y-%m-%d")
     display_date = datetime.datetime.strftime(display_date, "%d/%m/%Y")
-    print(current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz a descrição, valor e categproa de cada transação na lista transactions
+    print(current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz o indice da tables do SQL
 
 
+sql_cursor.close() # fecha o cursor
+sql_connection.close() # fecha a conexão com o database
