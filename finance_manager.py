@@ -2,9 +2,6 @@ import datetime
 import sqlite3
 from decimal import Decimal, InvalidOperation
 
-transactions = [ # declara que é uma lista
-]
-
 income_categories = [
     "Salário",
     "Freelance",
@@ -37,15 +34,6 @@ payment_methods = [
 
 while True:
     
-    transaction = { # declara que é um dicionário
-    "description": "",
-    "amount": 0.0,
-    "category": "",
-    "type": "",
-    "date": "",
-    "payment_method": ""
-    }
-
     transaction_type = input("Seu registro é uma Receita ou uma Despesa? ").upper()
 
     while transaction_type != "RECEITA" and transaction_type != "DESPESA":
@@ -97,10 +85,6 @@ while True:
             except ValueError:
                 print("Por favor escolha uma opção válida")
                 continue
-
-    
-    transaction["category"] = selected_category # passa o valor da variável selected_category para a chave do dicionário transaction
-    transaction["type"] = transaction_type # passa o valor da variável type para a chave do dicionário transaction
 
         # descriçao e valor do registro
 
@@ -171,16 +155,8 @@ while True:
 
     # atualiza os valores das chaves
   
-    transaction["description"] = description # passa o valor da variável description para a chave do dicionário transaction
-    transaction["amount"] = amount # passa o valor da variável amount para a chave do dicionário transaction
-    transaction["date"] = date # passa o valor corrigido em forma de datetime para a chave do dicionário transaction
-    transaction["payment_method"] = selected_method # passa o valor do métood de pagamento escolhido para a chave do dicionário transaction
-    
     sql_connection = sqlite3.connect("Database/finance_manager.db") # faz a conexão com o banco do sqlite
     sql_cursor = sql_connection.cursor() # permite executar os comandos do SQL e recupera os resultados
-
-    # adiciona o dicionário transaction à lista transactions
-    transactions.append(transaction)
 
     # registro no banco, execute é responsável por fazer os comandos SQL
     
@@ -213,6 +189,8 @@ saved_transactions = sql_cursor.fetchall()
 # loop para percorrer cada descrição de transação na lista
 for current_transaction in saved_transactions:
     display_amount = Decimal(current_transaction[2])/100
-    print(current_transaction[1], display_amount, current_transaction[3], current_transaction[4].capitalize(), current_transaction[5], current_transaction[6]) # traz a descrição, valor e categproa de cada transação na lista transactions
+    display_date = datetime.datetime.strptime(current_transaction[5], "%Y-%m-%d")
+    display_date = datetime.datetime.strftime(display_date, "%d/%m/%Y")
+    print(current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz a descrição, valor e categproa de cada transação na lista transactions
 
 
