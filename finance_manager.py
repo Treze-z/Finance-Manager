@@ -1,4 +1,5 @@
 import datetime
+import sqlite3
 
 transactions = [ # declara que é uma lista
 ]
@@ -162,6 +163,14 @@ while True:
     transaction["amount"] = amount # passa o valor da variável amount para a chave do dicionário transaction
     transaction["date"] = date # passa o valor corrigido em forma de datetime para a chave do dicionário transaction
     transaction["payment_method"] = selected_method # passa o valor do métood de pagamento escolhido para a chave do dicionário transaction
+    
+    sql_connection = sqlite3.connect("Database/finance_manager.db") # faz a conexão com o banco do sqlite
+    sql_cursor = sql_connection.cursor() # permite executar os comandos do SQL e recupera os resultados
+    sql_cursor.execute("SELECT * FROM transactions") # quem executa os comandos
+    result_sql = sql_cursor.fetchall()
+    print(result_sql)
+    # uv run python finance_manager.py
+
     # adiciona o dicionário transaction à lista transactions
     transactions.append(transaction)
 
