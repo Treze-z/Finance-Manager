@@ -1,5 +1,6 @@
 import datetime
 import sqlite3
+from decimal import Decimal, InvalidOperation
 
 transactions = [ # declara que é uma lista
 ]
@@ -115,15 +116,24 @@ while True:
             if amount == "":
                 print("Por favor digite um valor.")
                 continue # repetição do loop caso o valor seja uma string vazia
-            amount = float(amount) # momento em que acontece a conversão do valor de amount para float
+            amount = Decimal(amount) # momento em que acontece a conversão do valor utilizando o tipo Decimal
+            if not amount.is_finite(): # verificação se não é um número infinito
+                print("Por favor digite um valor válido.")
+                continue
+            decimal_amount = amount.quantize(Decimal("0.01")) # corrige a seleção para um número decimal de 2 casas
+            if amount != decimal_amount:
+                print("Por favor, utilize no máximo duas casas decimais")
+                continue
             if amount <= 0:
                 print("Por favor digite um valor válido.")
                 continue
             elif amount > 0:
-                break # término do loop caso consiga converter o valor da string para float
-        except ValueError: 
-            print("Valor inválido") # mensagem que aparece caso a conversão do float falhe
+                break # término do loop caso consiga converter o valor da string para decimal
+        except InvalidOperation: 
+            print("Valor inválido") # mensagem que aparece caso a conversão do decimal falhe
 
+    amount_cents = int(amount * 100) # conversão de decimal para int, necessário para armazenamento no sql pois a coluna é INTEGER
+ 
     # informa uma data
     
     while True: 
@@ -168,8 +178,6 @@ while True:
     sql_cursor = sql_connection.cursor() # permite executar os comandos do SQL e recupera os resultados
     sql_cursor.execute("SELECT * FROM transactions") # quem executa os comandos
     result_sql = sql_cursor.fetchall()
-    print(result_sql)
-    # uv run python finance_manager.py
 
     # adiciona o dicionário transaction à lista transactions
     transactions.append(transaction)
