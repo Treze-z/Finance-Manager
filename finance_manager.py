@@ -146,6 +146,8 @@ while True:
             print("Por favor insira uma data válida.")
             continue
 
+    date_iso = datetime.datetime.strftime(date, "%Y-%m-%d") # armazena a data em forma iso 8601, melhor para organização das tables no sql
+
     # informa um método de pagamento
 
     print("Por favor, selecione um método de pagamento") 
@@ -176,23 +178,36 @@ while True:
     
     sql_connection = sqlite3.connect("Database/finance_manager.db") # faz a conexão com o banco do sqlite
     sql_cursor = sql_connection.cursor() # permite executar os comandos do SQL e recupera os resultados
-    sql_cursor.execute("SELECT * FROM transactions") # quem executa os comandos
-    result_sql = sql_cursor.fetchall()
+
+
+    # uv run python finance_manager.py
 
     # adiciona o dicionário transaction à lista transactions
     transactions.append(transaction)
 
-        # loop de novo registro
+    # registro no banco, execute é responsável por fazer os comandos SQL
+    
+    sql_cursor.execute("""INSERT INTO transactions ( 
+                description,
+                amount,
+                category,
+                type,
+                date,
+                payment_method
+                )
+                VALUES (?, ?, ?, ?, ?, ?)""", (description, amount_cents, selected_category, transaction_type, date_iso, selected_method))
+    sql_connection.commit() # confirmação de registro no db
 
+    # loop de novo registro
     new_transaction = input("Deseja fazer um novo registro?\n").upper() # pergunta de um novo registro
     
     while new_transaction != "S" and new_transaction != "N": # loop pra verificação de novo registro
         new_transaction = input("Por favor escolha uma opção válida.\n").upper()
-            
     if new_transaction == "S": # if pra voltar
         continue
     elif new_transaction == "N": # elseif pra terminar
          break
+    
 
 # loop para percorrer cada descrição de transação na lista
 for current_transaction in transactions:
