@@ -76,22 +76,22 @@ def initialize_database():
     return sql_connection, sql_cursor
 sql_connection, sql_cursor = initialize_database()
 
-def select_category(categories):
-    print("Escolha uma categoria:")
-    for index, category in enumerate(categories, start=1): # esse for com o index e category traz a lista enumerada, o enumerate faz isso, o start faz ela aparecer do número 1 e não 0
-        print(index, category)
+def select_option(options, message):
+    print(message)
+    for index, option in enumerate(options, start=1): # esse for com o index e optin traz a lista enumerada, o enumerate faz isso, o start faz ela aparecer do número 1 e não 0
+        print(index, option)
     while True: #repete a seleção de categorias
         try: # try pra pegar erros no input das categorias
-            category_choice = int(input())
-            total_categories = len(categories) # o len retorna a quantidade de elementos da lista, no caso 6, a variável é atribuída com o valor (6)
-            if category_choice > total_categories: # if pra caso digite um número maior que 6
+            option_choice = int(input())
+            total_options = len(options) # o len retorna a quantidade de elementos da lista, no caso 6, a variável é atribuída com o valor (6)
+            if option_choice > total_options: # if pra caso digite um número maior que 6
                 print("Por favor escolha uma opção válida")
                 continue
-            elif category_choice < 1: #elseif pra caso seja menor que 6
+            elif option_choice < 1: #elseif pra caso seja menor que 6
                 print("Por favor escolha uma opção válida")
                 continue
-            selected_category = categories[category_choice -1] # faz o índice da lista começar pelo número 1 e não 0 / diferente do start do enumerate que só faz a demonstração / valor só é atribuído depois que a conversão pra int e a validação do if acontecerem
-            return selected_category # quebra o loop de seleção de categorias
+            selected_option = options[option_choice -1] # faz o índice da lista começar pelo número 1 e não 0 / diferente do start do enumerate que só faz a demonstração / valor só é atribuído depois que a conversão pra int e a validação do if acontecerem
+            return selected_option # quebra o loop de seleção de opções
         except ValueError: # retorno caso pegue o erro
             print("Por favor escolha uma opção válida")
             continue
@@ -103,9 +103,9 @@ while True:
         print("Por favor escolha uma opção válida.\n")
         transaction_type = input("Seu registro é uma Receita ou uma Despesa?\n").upper()
     if transaction_type == "RECEITA":
-        selected_category = select_category(income_categories)
+        selected_category = select_option(income_categories, "Escolha uma categoria:")
     elif transaction_type == "DESPESA":
-        selected_category = select_category(expense_categories)
+        selected_category = select_option(expense_categories, "Escolha uma categoria:")
 
         # descriçao e valor do registro
 
@@ -158,24 +158,7 @@ while True:
 
     # informa um método de pagamento
 
-    print("Por favor, selecione um método de pagamento") 
-    for index, payment_category in enumerate(payment_methods, start=1): # esse for é identico ao de seleção de categorias, adaptei somente para a nova lista payment_methods 
-        print(index, payment_category)
-    while True: 
-        try: 
-            payment_choice = int(input())
-            total_methods = len(payment_methods) 
-            if payment_choice > total_methods: 
-                print("Por favor escolha uma opção válida.")
-                continue
-            elif payment_choice < 1: 
-                print("Por favor escolha uma opção válida.")
-                continue
-            selected_method = payment_methods[payment_choice -1] 
-        except ValueError: 
-            print("Por favor escolha uma opção válida.")
-            continue
-        break
+    selected_method = select_option(payment_methods, "Por favor, selecione o método de pagamento.")
 
     # registro no banco, execute é responsável por fazer os comandos SQL
     
