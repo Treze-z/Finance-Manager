@@ -160,6 +160,56 @@ def get_transaction_type():
         transaction_type = input("Seu registro é uma Receita ou uma Despesa?\n").upper()
     return transaction_type
 
+    # função de insert no SQL
+
+def insert_transaction(sql_connection, sql_cursor, description, amount_cents, selected_category, transaction_type, date_iso, selected_method):
+    while True:
+        try:
+            sql_cursor.execute("""INSERT INTO transactions ( 
+                        description,
+                        amount,
+                        category,
+                        type,
+                        date,
+                        payment_method
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?)""", (description, amount_cents, selected_category, transaction_type, date_iso, selected_method))
+            sql_connection.commit() # confirmação de registro no db
+            break
+        except sqlite3.OperationalError as insert_error: # captura de erro que envolva o banco de dados
+            sql_connection.rollback()
+            print("Não foi possível salvar a transação.")
+            print("Erro:",insert_error)
+            retry_insert = input("Deseja tentar salvar novamente?\n").strip().upper()
+            while retry_insert != "S" and retry_insert != "N":
+                retry_insert = input("Por favor escolha uma opção válida.\n").strip().upper()
+            if retry_insert == "S":
+                continue
+            elif retry_insert == "N":
+                print("A transação não foi salva.")
+                break
+        except sqlite3.IntegrityError as check_error: # indica erros com o registro do banco, como NOT NULL, CHECK e UNIQUE
+            sql_connection.rollback()
+            print("Os valores informados não são válidos.")
+            print("Erro:", check_error)
+            break
+
+    # função do display das informações cadastradas
+
+def display_saved_transactions(sql_cursor):
+    try:
+        sql_cursor.execute("SELECT * FROM transactions ORDER BY id ASC")
+        saved_transactions = sql_cursor.fetchall()
+    except sqlite3.Error as query_error:
+        print("Não foi possível recuperar as transações.")
+        print("Erro:", query_error)
+    else: # caso não entre no except
+        for current_transaction in saved_transactions: # percorre os registros recuperados do sqlite e exibe depois
+            display_amount = Decimal(current_transaction[2])/100
+            display_date = datetime.datetime.strptime(current_transaction[5], "%Y-%m-%d")
+            display_date = datetime.datetime.strftime(display_date, "%d/%m/%Y")
+            print(current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz o indice da tables do SQL
+
     # começo do loop de registro e descrição
 
 while True:
@@ -187,37 +237,7 @@ while True:
 
     # registro no banco, execute é responsável por fazer os comandos SQL
     
-    while True:
-        try:
-            sql_cursor.execute("""INSERT INTO transactions ( 
-                        description,
-                        amount,
-                        category,
-                        type,
-                        date,
-                        payment_method
-                        )
-                        VALUES (?, ?, ?, ?, ?, ?)""", (description, amount_cents, selected_category, transaction_type, date_iso, selected_method))
-            sql_connection.commit() # confirmação de registro no db
-            break
-        except sqlite3.OperationalError as insert_error: # captura de erro caso o banco tenha mudanças que não foram salvas pelo commit
-            sql_connection.rollback()
-            print("Não foi possível salvar a transação.")
-            print("Erro:",insert_error)
-            retry_insert = input("Deseja tentar salvar novamente?\n").strip().upper()
-            while retry_insert != "S" and retry_insert != "N":
-                retry_insert = input("Por favor escolha uma opção válida.\n").strip().upper()
-            if retry_insert == "S":
-                continue
-            elif retry_insert == "N":
-                print("A transação não foi salva.")
-                break
-        except sqlite3.IntegrityError as check_error: # erro caso algum valor como o amount seja nul, no caso, < 0
-            sql_connection.rollback()
-            print("Os valores informados não são válidos.")
-            print("Erro:", check_error)
-            break
-
+    insert_transaction(sql_connection, sql_cursor, description, amount_cents, selected_category, transaction_type, date_iso, selected_method)
 
     # loop de novo registro
     new_transaction = input("Deseja fazer um novo registro?\n").upper() # pergunta de um novo registro
@@ -229,20 +249,8 @@ while True:
     elif new_transaction == "N": # elseif pra terminar
          break
 
-    # salva o conteúdo para não ser perdido
-
 try:
-    sql_cursor.execute("SELECT * FROM transactions ORDER BY id ASC")
-    saved_transactions = sql_cursor.fetchall()
-except sqlite3.Error as query_error:
-    print("Não foi possível recuperar as transações.")
-    print("Erro:", query_error)
-else: # caso não entre no except
-    for current_transaction in saved_transactions: # percorre os registros recuperados do sqlite e exibe depois
-        display_amount = Decimal(current_transaction[2])/100
-        display_date = datetime.datetime.strptime(current_transaction[5], "%Y-%m-%d")
-        display_date = datetime.datetime.strftime(display_date, "%d/%m/%Y")
-        print(current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz o indice da tables do SQL
+    display_saved_transactions(sql_cursor)
 finally: # ocorre mesmo quando há um except
     sql_cursor.close() # fecha o cursor
     sql_connection.close() # fecha a conexão com o database
