@@ -185,16 +185,37 @@ while True:
 
     # registro no banco, execute é responsável por fazer os comandos SQL
     
-    sql_cursor.execute("""INSERT INTO transactions ( 
-                description,
-                amount,
-                category,
-                type,
-                date,
-                payment_method
-                )
-                VALUES (?, ?, ?, ?, ?, ?)""", (description, amount_cents, selected_category, transaction_type, date_iso, selected_method))
-    sql_connection.commit() # confirmação de registro no db
+    while True:
+        try:
+            sql_cursor.execute("""INSERT INTO transactions ( 
+                        description,
+                        amount,
+                        category,
+                        type,
+                        date,
+                        payment_method
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?)""", (description, amount_cents, selected_category, transaction_type, date_iso, selected_method))
+            sql_connection.commit() # confirmação de registro no db
+            break
+        except sqlite3.OperationalError as insert_error: # captura de erro caso o banco tenha mudanças que não foram salvas pelo commit
+            sql_connection.rollback()
+            print("Não foi possível salvar a transação.")
+            print("Erro:",insert_error)
+            retry_insert = input("Deseja tentar salvar novamente?\n").strip().upper()
+            while retry_insert != "S" and retry_insert != "N":
+                retry_insert = input("Por favor escolha uma opção válida.\n").strip().upper()
+            if retry_insert == "S":
+                continue
+            elif retry_insert == "N":
+                print("A transação não foi salva.")
+                break
+        except sqlite3.IntegrityError as check_error:
+            sql_connection.rollback()
+            print("Os valores informados não são válidos.")
+            print("Erro:", check_error)
+            break
+
 
     # loop de novo registro
     new_transaction = input("Deseja fazer um novo registro?\n").upper() # pergunta de um novo registro
