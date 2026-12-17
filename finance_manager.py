@@ -211,48 +211,47 @@ def display_saved_transactions(sql_cursor):
             print(current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz o indice da tables do SQL
 
     # começo do loop de registro e descrição
-
-while True:
-    transaction_type = get_transaction_type()
-    if transaction_type == "RECEITA":
-        selected_category = select_option(income_categories, "Escolha uma categoria:")
-    elif transaction_type == "DESPESA":
-        selected_category = select_option(expense_categories, "Escolha uma categoria:")
-
-    # informa a descrição da transação
-
-    description = get_transaction_description()
-
-    # informa o valor monetário
-
-    amount_cents = get_transaction_amount()
-
-    # informa uma data
-
-    date_iso = get_transaction_date()
-
-    # informa um método de pagamento
-
-    selected_method = select_option(payment_methods, "Por favor, selecione o método de pagamento.")
-
-    # registro no banco, execute é responsável por fazer os comandos SQL
-    
-    insert_transaction(sql_connection, sql_cursor, description, amount_cents, selected_category, transaction_type, date_iso, selected_method)
-
-    # loop de novo registro
-    new_transaction = input("Deseja fazer um novo registro?\n").upper() # pergunta de um novo registro
-    
-    while new_transaction != "S" and new_transaction != "N": # loop pra verificação de novo registro
-        new_transaction = input("Por favor escolha uma opção válida.\n").upper()
-    if new_transaction == "S": # if pra voltar
-        continue
-    elif new_transaction == "N": # elseif pra terminar
-         break
-
 try:
+    while True:
+        transaction_type = get_transaction_type()
+        if transaction_type == "RECEITA":
+            selected_category = select_option(income_categories, "Escolha uma categoria:")
+        elif transaction_type == "DESPESA":
+            selected_category = select_option(expense_categories, "Escolha uma categoria:")
+
+        # informa a descrição da transação
+
+        description = get_transaction_description()
+
+        # informa o valor monetário
+
+        amount_cents = get_transaction_amount()
+
+        # informa uma data
+
+        date_iso = get_transaction_date()
+
+        # informa um método de pagamento
+
+        selected_method = select_option(payment_methods, "Por favor, selecione o método de pagamento.")
+
+        # registro no banco, execute é responsável por fazer os comandos SQL
+        
+        insert_transaction(sql_connection, sql_cursor, description, amount_cents, selected_category, transaction_type, date_iso, selected_method)
+
+        # loop de novo registro
+        new_transaction = input("Deseja fazer um novo registro?\n").upper() # pergunta de um novo registro
+        
+        while new_transaction != "S" and new_transaction != "N": # loop pra verificação de novo registro
+            new_transaction = input("Por favor escolha uma opção válida.\n").upper()
+        if new_transaction == "S": # if pra voltar
+            continue
+        elif new_transaction == "N": # elseif pra terminar
+            break
     display_saved_transactions(sql_cursor)
 finally: # ocorre mesmo quando há um except
     sql_cursor.close() # fecha o cursor
     sql_connection.close() # fecha a conexão com o database
+
 
 
