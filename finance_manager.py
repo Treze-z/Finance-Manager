@@ -143,30 +143,44 @@ def get_transaction_date():
     date_iso = datetime.datetime.strftime(date, "%Y-%m-%d") # armazena a data em forma iso 8601, melhor para organização das tables no sql
     return date_iso
 
-while True:
-    transaction_type = input("Seu registro é uma Receita ou uma Despesa? ").upper()    
+    # função da descrição
+
+def get_transaction_description():
+    description = input("Digite a descrição da transação: ").strip() # recebe a descrição e armazena em description
+    while description == "": # while para detectar se a descrição está vazia
+        description = input("Por favor digite uma descrição válida.\n").strip()  # solicita uma nova descrição caso vazia e atualiza o valor de description
+    return description
+
+    # função do tipo de registro
+
+def get_transaction_type():
+    transaction_type = input("Seu registro é uma Receita ou uma Despesa? ").upper()
     while transaction_type != "RECEITA" and transaction_type != "DESPESA":
         print("Por favor escolha uma opção válida.\n")
         transaction_type = input("Seu registro é uma Receita ou uma Despesa?\n").upper()
+    return transaction_type
+
+    # começo do loop de registro e descrição
+
+while True:
+    transaction_type = get_transaction_type()
     if transaction_type == "RECEITA":
         selected_category = select_option(income_categories, "Escolha uma categoria:")
     elif transaction_type == "DESPESA":
         selected_category = select_option(expense_categories, "Escolha uma categoria:")
 
-     # descriçao e valor do registro
+    # informa a descrição da transação
 
-    description = input("Digite a descrição da transação: ").strip() # recebe a descrição e armazena em description
-    while description == "": # while para detectar se a descrição está vazia
-        description = input("Por favor digite uma descrição válida.\n").strip()  # solicita uma nova descrição caso vazia e atualiza o valor de description
+    description = get_transaction_description()
 
     # informa o valor monetário
 
     amount_cents = get_transaction_amount()
- 
+
     # informa uma data
-    
+
     date_iso = get_transaction_date()
-    
+
     # informa um método de pagamento
 
     selected_method = select_option(payment_methods, "Por favor, selecione o método de pagamento.")
