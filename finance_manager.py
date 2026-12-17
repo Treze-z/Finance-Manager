@@ -76,45 +76,31 @@ def initialize_database():
     return sql_connection, sql_cursor
 sql_connection, sql_cursor = initialize_database()
 
+    # função da seleção de opções
+
 def select_option(options, message):
     print(message)
-    for index, option in enumerate(options, start=1): # esse for com o index e optin traz a lista enumerada, o enumerate faz isso, o start faz ela aparecer do número 1 e não 0
+    for index, option in enumerate(options, start=1): # esse for com o index e option traz a lista enumerada, o enumerate faz isso, o start faz ela aparecer do número 1 e não 0
         print(index, option)
-    while True: #repete a seleção de categorias
+    while True: # repete a seleção de opções
         try: # try pra pegar erros no input das categorias
             option_choice = int(input())
             total_options = len(options) # o len retorna a quantidade de elementos da lista, no caso 6, a variável é atribuída com o valor (6)
-            if option_choice > total_options: # if pra caso digite um número maior que 6
+            if option_choice > total_options: # caso digite um valor maior que o total da lista
                 print("Por favor escolha uma opção válida")
                 continue
-            elif option_choice < 1: #elseif pra caso seja menor que 6
+            elif option_choice < 1: # caso digite valor menor que 1 na lista
                 print("Por favor escolha uma opção válida")
                 continue
-            selected_option = options[option_choice -1] # faz o índice da lista começar pelo número 1 e não 0 / diferente do start do enumerate que só faz a demonstração / valor só é atribuído depois que a conversão pra int e a validação do if acontecerem
-            return selected_option # quebra o loop de seleção de opções
+            selected_option = options[option_choice -1] # converte a numeração apresentada ao usuário para o índice correspondente
+            return selected_option # quebra o loop, encerra a função e retorna a opção selecionada
         except ValueError: # retorno caso pegue o erro
             print("Por favor escolha uma opção válida")
             continue
 
-
-while True:
-    transaction_type = input("Seu registro é uma Receita ou uma Despesa? ").upper()    
-    while transaction_type != "RECEITA" and transaction_type != "DESPESA":
-        print("Por favor escolha uma opção válida.\n")
-        transaction_type = input("Seu registro é uma Receita ou uma Despesa?\n").upper()
-    if transaction_type == "RECEITA":
-        selected_category = select_option(income_categories, "Escolha uma categoria:")
-    elif transaction_type == "DESPESA":
-        selected_category = select_option(expense_categories, "Escolha uma categoria:")
-
-        # descriçao e valor do registro
-
-    description = input("Digite a descrição da transação: ").strip() # recebe a descrição e armazena em description
-    while description == "": # while para detectar se a descrição está vazia
-        description = input("Por favor digite uma descrição válida.\n").strip()  # solicita uma nova descrição caso vazia e atualiza o valor de description
-
-    # informa o valor do registro
+    # função do valor do registro
     
+def get_transaction_amount():
     while True: # while para detectar se o valor é válido
         try:
             amount = (input("Digite o valor da transação: ")) # recebe o input do usuário como string e armazena em amount
@@ -126,7 +112,7 @@ while True:
                 print("Por favor digite um valor válido.")
                 continue
             if amount > Decimal("92233720368547758.07"):
-                print("Valor máximo excedido")
+                print("Valor máximo excedido.")
                 continue
             decimal_amount = amount.quantize(Decimal("0.01")) # corrige a seleção para um número decimal de 2 casas
             if amount != decimal_amount:
@@ -138,24 +124,49 @@ while True:
             elif amount > 0:
                 break # término do loop caso consiga converter o valor da string para decimal
         except InvalidOperation: 
-            print("Valor inválido") # mensagem que aparece caso a conversão do decimal falhe
-
+            print("Por favor digite um valor válido.") # mensagem que aparece caso a conversão do decimal falhe
     amount_cents = int(amount * 100) # conversão de decimal para int, necessário para armazenamento no sql pois a coluna é INTEGER
- 
-    # informa uma data
-    
+    return amount_cents
+
+    # função da conversão de data
+
+def get_transaction_date():
     while True: 
         try:
             date = (input("Digite uma data: "))
-            convertDate = datetime.datetime.strptime(date, "%d/%m/%Y") # converte o valor do input de string em datetime, corrige para o valor de data correto
-            date = convertDate
+            convert_date = datetime.datetime.strptime(date, "%d/%m/%Y") # converte o valor do input de string em datetime, corrige para o valor de data correto
+            date = convert_date
             break
         except ValueError:
             print("Por favor insira uma data válida.")
             continue
-
     date_iso = datetime.datetime.strftime(date, "%Y-%m-%d") # armazena a data em forma iso 8601, melhor para organização das tables no sql
+    return date_iso
 
+while True:
+    transaction_type = input("Seu registro é uma Receita ou uma Despesa? ").upper()    
+    while transaction_type != "RECEITA" and transaction_type != "DESPESA":
+        print("Por favor escolha uma opção válida.\n")
+        transaction_type = input("Seu registro é uma Receita ou uma Despesa?\n").upper()
+    if transaction_type == "RECEITA":
+        selected_category = select_option(income_categories, "Escolha uma categoria:")
+    elif transaction_type == "DESPESA":
+        selected_category = select_option(expense_categories, "Escolha uma categoria:")
+
+     # descriçao e valor do registro
+
+    description = input("Digite a descrição da transação: ").strip() # recebe a descrição e armazena em description
+    while description == "": # while para detectar se a descrição está vazia
+        description = input("Por favor digite uma descrição válida.\n").strip()  # solicita uma nova descrição caso vazia e atualiza o valor de description
+
+    # informa o valor monetário
+
+    amount_cents = get_transaction_amount()
+ 
+    # informa uma data
+    
+    date_iso = get_transaction_date()
+    
     # informa um método de pagamento
 
     selected_method = select_option(payment_methods, "Por favor, selecione o método de pagamento.")
