@@ -2,6 +2,7 @@ import datetime
 import sqlite3
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+import sys
 
 income_categories = [
     "Salário",
@@ -32,6 +33,47 @@ payment_methods = [
     "Transferência bancária",
     "Outros"
 ]
+
+sql_connection = None
+
+try:
+        # criação do diretório para o database
+        
+        base_directory = Path(__file__).resolve().parent # cria um caminho absoluto do diretório onde está localizado o arquivo
+        database_directory = base_directory / "Database" # constrói o caminho da pasta Database
+        database_directory.mkdir(parents=True, exist_ok=True) # caso não exista, vai criar o diretório Database
+        database_path = database_directory / "finance_manager.db" # representa o caminho completo do arquivo
+        
+
+        # conexão do database
+    
+        sql_connection = sqlite3.connect(database_path) # faz a conexão com o banco do sqlite
+        sql_cursor = sql_connection.cursor() # permite executar os comandos do SQL e recupera os resultados
+        
+        # criação da tabela caso não exista
+        
+        sql_cursor.execute("""CREATE TABLE IF NOT EXISTS transactions (
+        id INTEGER PRIMARY KEY,
+        description TEXT NOT NULL,
+        amount INTEGER NOT NULL CHECK(amount > 0),
+        category TEXT NOT NULL,
+        type TEXT NOT NULL CHECK(type IN ('RECEITA', 'DESPESA')),
+        date TEXT NOT NULL,
+        payment_method TEXT NOT NULL
+        );""")
+        sql_connection.commit()
+except OSError as system_error:
+    print("Não foi possível acessar o diretório do banco de dados. Tente novamente.")
+    print("Erro:",system_error)
+    if sql_connection is not None:
+        sql_connection.close()
+    sys.exit(1)
+except sqlite3.Error as database_error:
+    print("Não foi possível inicializar o banco de dados. Tente novamente")
+    print("Erro:",database_error)
+    if sql_connection is not None:
+        sql_connection.close()
+    sys.exit(1)
 
 while True:
     
@@ -157,32 +199,6 @@ while True:
             continue
         break
 
-    # criação do diretório para o database
-    
-    base_directory = Path(__file__).resolve().parent # cria um caminho absoluto do diretório onde está localizado o arquivo
-    database_directory = base_directory / "Database" # constrói o caminho da pasta Database
-    database_directory.mkdir(parents=True, exist_ok=True) # caso não exista, vai criar o diretório Database
-    database_path = database_directory / "finance_manager.db" # representa o caminho completo do arquivo
-    
-
-    # conexão do database
-  
-    sql_connection = sqlite3.connect(database_path) # faz a conexão com o banco do sqlite
-    sql_cursor = sql_connection.cursor() # permite executar os comandos do SQL e recupera os resultados
-    
-    # criação da tabela caso não exista
-    
-    sql_cursor.execute("""CREATE TABLE IF NOT EXISTS transactions (
-    id INTEGER PRIMARY KEY,
-    description TEXT NOT NULL,
-    amount INTEGER NOT NULL CHECK(amount > 0),
-    category TEXT NOT NULL,
-    type TEXT NOT NULL CHECK(type IN ('RECEITA', 'DESPESA')),
-    date TEXT NOT NULL,
-    payment_method TEXT NOT NULL
-    );""")
-    sql_connection.commit() 
-
     # registro no banco, execute é responsável por fazer os comandos SQL
     
     while True:
@@ -210,7 +226,7 @@ while True:
             elif retry_insert == "N":
                 print("A transação não foi salva.")
                 break
-        except sqlite3.IntegrityError as check_error:
+        except sqlite3.IntegrityError as check_error: # erro caso algum valor como o amount seja nul, no caso, < 0
             sql_connection.rollback()
             print("Os valores informados não são válidos.")
             print("Erro:", check_error)
@@ -229,15 +245,21 @@ while True:
 
     # salva o conteúdo para não ser perdido
 
-sql_cursor.execute("SELECT * FROM transactions ORDER BY id ASC")
-saved_transactions = sql_cursor.fetchall()
+try:
+    sql_cursor.execute("SELECT * FROM transactions ORDER BY id ASC")
+    saved_transactions = sql_cursor.fetchall()
+except sqlite3.Error as query_error:
+    print("Não foi possível recuperar as transações.")
+    print("Erro:", query_error)
+else: # caso não entre no except
+    for current_transaction in saved_transactions: # percorre os registros recuperados do sqlite e exibe depois
+        display_amount = Decimal(current_transaction[2])/100
+        display_date = datetime.datetime.strptime(current_transaction[5], "%Y-%m-%d")
+        display_date = datetime.datetime.strftime(display_date, "%d/%m/%Y")
+        print(current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz o indice da tables do SQL
+finally: # ocorre mesmo quando há um except
+    sql_cursor.close() # fecha o cursor
+    sql_connection.close() # fecha a conexão com o database
+    print("Conexão encerrada")
 
-# loop para percorrer cada descrição de transação na lista
-for current_transaction in saved_transactions:
-    display_amount = Decimal(current_transaction[2])/100
-    display_date = datetime.datetime.strptime(current_transaction[5], "%Y-%m-%d")
-    display_date = datetime.datetime.strftime(display_date, "%d/%m/%Y")
-    print(current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz o indice da tables do SQL
 
-sql_cursor.close() # fecha o cursor
-sql_connection.close() # fecha a conexão com o database
