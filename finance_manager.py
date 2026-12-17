@@ -1,6 +1,7 @@
 import datetime
 import sqlite3
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 
 income_categories = [
     "Salário",
@@ -156,10 +157,31 @@ while True:
             continue
         break
 
-    # atualiza os valores das chaves
+    # criação do diretório para o database
+    
+    base_directory = Path(__file__).resolve().parent # cria um caminho absoluto do diretório onde está localizado o arquivo
+    database_directory = base_directory / "Database" # constrói o caminho da pasta Database
+    database_directory.mkdir(parents=True, exist_ok=True) # caso não exista, vai criar o diretório Database
+    database_path = database_directory / "finance_manager.db" # representa o caminho completo do arquivo
+    
+
+    # conexão do database
   
-    sql_connection = sqlite3.connect("Database/finance_manager.db") # faz a conexão com o banco do sqlite
+    sql_connection = sqlite3.connect(database_path) # faz a conexão com o banco do sqlite
     sql_cursor = sql_connection.cursor() # permite executar os comandos do SQL e recupera os resultados
+    
+    # criação da tabela caso não exista
+    
+    sql_cursor.execute("""CREATE TABLE IF NOT EXISTS transactions (
+    id INTEGER PRIMARY KEY,
+    description TEXT NOT NULL,
+    amount INTEGER NOT NULL CHECK(amount > 0),
+    category TEXT NOT NULL,
+    type TEXT NOT NULL CHECK(type IN ('RECEITA', 'DESPESA')),
+    date TEXT NOT NULL,
+    payment_method TEXT NOT NULL
+    );""")
+    sql_connection.commit() 
 
     # registro no banco, execute é responsável por fazer os comandos SQL
     
@@ -195,7 +217,6 @@ for current_transaction in saved_transactions:
     display_date = datetime.datetime.strptime(current_transaction[5], "%Y-%m-%d")
     display_date = datetime.datetime.strftime(display_date, "%d/%m/%Y")
     print(current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz o indice da tables do SQL
-
 
 sql_cursor.close() # fecha o cursor
 sql_connection.close() # fecha a conexão com o database
