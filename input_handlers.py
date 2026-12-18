@@ -113,3 +113,14 @@ def get_transaction_id():
         except ValueError:
             print("Por favor, selecione uma opção válida.")
 
+# função de confirmação do delete
+
+def confirm_action(message):
+    while True:
+        answer = input(message).strip().upper()
+        if answer == "S":
+            return True
+        elif answer == "N":
+            return False
+        else:
+            print("Por favor, selecione uma opção válida.")

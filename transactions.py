@@ -1,5 +1,5 @@
-from database import insert_transaction, get_transaction_by_id, update_transaction_field, update_transaction_type
-from input_handlers import select_option, get_transaction_amount, get_transaction_description, get_transaction_date, get_transaction_type, get_transaction_id
+from database import insert_transaction, get_transaction_by_id, update_transaction_field, update_transaction_type, delete_transaction
+from input_handlers import select_option, get_transaction_amount, get_transaction_description, get_transaction_date, get_transaction_type, get_transaction_id, confirm_action
 from constants import INCOME_CATEGORIES, EXPENSE_CATEGORIES, PAYMENT_METHODS, EDIT_OPTIONS
 from display import display_saved_transactions
 
@@ -76,3 +76,20 @@ def edit_transaction(sql_connection, sql_cursor):
     success = update_transaction_field(sql_connection, sql_cursor, selected_id, field, new_value)
     if success: 
         print("Edição salva com sucesso!")
+
+# controla o fluxo de exclusão
+
+def remove_transaction(sql_connection, sql_cursor):
+    display_saved_transactions(sql_cursor)
+    selected_id = get_transaction_id()
+    found_transaction = get_transaction_by_id(sql_cursor, selected_id)
+    if found_transaction is None:
+        print("Não foi possível recuperar o registro")
+        return
+    confirmation = confirm_action("Deseja realmente excluir esta transação? (S/N)")
+    if not confirmation:
+        print("Operação cancelada.")
+        return
+    success = delete_transaction(sql_connection, sql_cursor, selected_id)
+    if success:
+        print("Transação removida com sucesso!")

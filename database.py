@@ -152,3 +152,20 @@ def update_transaction_type(sql_connection, sql_cursor, transaction_id, new_type
         print("Não foi possível realizar a mudança.")
         print("Erro: ", update_error)
         return False
+
+# delete do registro
+
+def delete_transaction(sql_connection, sql_cursor, transaction_id):
+    try:
+        sql_cursor.execute("""DELETE FROM transactions WHERE id = ?""", (transaction_id,))
+        if sql_cursor.rowcount == 0:
+            sql_connection.rollback()
+            print("Transação não encontrada.")
+            return False
+        sql_connection.commit()
+        return True
+    except sqlite3.Error as delete_error:
+        sql_connection.rollback()
+        print("Não foi possível deletar a transação.")
+        print("Erro: ", delete_error)
+        return False

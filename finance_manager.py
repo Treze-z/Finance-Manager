@@ -1,5 +1,5 @@
 from database import initialize_database
-from transactions import register_transaction, edit_transaction
+from transactions import register_transaction, edit_transaction, remove_transaction
 from display import display_saved_transactions, display_main_menu
 from input_handlers import get_menu_option
 
@@ -18,7 +18,7 @@ def main():
             elif menu_option == 3:
                 edit_transaction(sql_connection, sql_cursor)
             elif menu_option == 4:
-                print("Em breve")
+                remove_transaction(sql_connection, sql_cursor)
             elif menu_option == 5:
                 break
     finally: # ocorre mesmo quando há um except
