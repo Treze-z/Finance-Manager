@@ -45,7 +45,7 @@ def initialize_database():
         sys.exit(1)
     return sql_connection, sql_cursor
 
-    # função de insert no SQL
+# função de insert no SQL
 
 def insert_transaction(sql_connection, sql_cursor, description, amount_cents, selected_category, transaction_type, date_iso, selected_method):
     while True:
@@ -79,7 +79,7 @@ def insert_transaction(sql_connection, sql_cursor, description, amount_cents, se
             print("Erro:", check_error)
             break
 
-    # recupera os registros do banco de dados
+# recupera os registros do banco de dados
 
 def get_saved_transactions(sql_cursor):
     try:

@@ -1,7 +1,7 @@
 from decimal import Decimal, InvalidOperation
 import datetime
 
- # função da seleção de opções
+# função da seleção de opções
 
 def select_option(options, message):
     print(message)
@@ -76,7 +76,7 @@ def get_transaction_description():
         description = input("Por favor digite uma descrição válida.\n").strip()  # solicita uma nova descrição caso vazia e atualiza o valor de description
     return description
 
- # função do tipo de registro
+# função do tipo de registro
 
 def get_transaction_type():
     transaction_type = input("Seu registro é uma Receita ou uma Despesa? ").upper()
@@ -84,3 +84,19 @@ def get_transaction_type():
         print("Por favor escolha uma opção válida.\n")
         transaction_type = input("Seu registro é uma Receita ou uma Despesa?\n").upper()
     return transaction_type
+
+# função do input no main menu
+
+def get_menu_option():
+    while True:
+        try:
+            mainoption = input("Por favor, selecione uma opção:")
+            mainoption = int(mainoption)
+            if 1 <= mainoption <= 5:
+                return mainoption
+            else:
+                print("Por favor, selecione uma opção válida")
+        except ValueError:
+            print("Por favor, selecione uma opção válida.")
+
+

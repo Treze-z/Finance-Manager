@@ -2,6 +2,17 @@ from database import get_saved_transactions
 from decimal import Decimal
 import datetime
 
+# função do display do main menu
+
+def display_main_menu():
+    print("Bem-vindo ao seu registro de finanças!\n"
+          "Escolha uma opção:\n" \
+          "1. Cadastrar transação\n" \
+          "2. Consultar transações\n" \
+          "3. Editar transação\n" \
+          "4. Excluir transação\n" \
+          "5. Sair\n")
+
 # função do display das informações cadastradas
 
 def display_saved_transactions(sql_cursor):

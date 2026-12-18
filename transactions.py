@@ -2,7 +2,7 @@ from database import insert_transaction
 from input_handlers import select_option, get_transaction_amount, get_transaction_description, get_transaction_date, get_transaction_type
 from constants import INCOME_CATEGORIES, EXPENSE_CATEGORIES, PAYMENT_METHODS
 
-    # processo de cadastro
+# processo de cadastro
 
 def register_transaction(sql_connection, sql_cursor):
     transaction_type = get_transaction_type()
