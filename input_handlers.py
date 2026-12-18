@@ -99,4 +99,17 @@ def get_menu_option():
         except ValueError:
             print("Por favor, selecione uma opção válida.")
 
+# função do input pra selecionar o ID
+
+def get_transaction_id():
+    while True:
+        try:
+            id_option = input("Por favor, selecione o ID da transação.")
+            id_option = int(id_option)
+            if  1 <= id_option <= 9223372036854775807:
+                return id_option
+            else:
+                print("Por favor, selecione uma opção válida.")
+        except ValueError:
+            print("Por favor, selecione uma opção válida.")
 

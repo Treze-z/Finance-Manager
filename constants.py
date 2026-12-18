@@ -27,3 +27,13 @@ PAYMENT_METHODS = [
     "Transferência bancária",
     "Outros"
 ]
+
+EDIT_OPTIONS = [
+    "Descrição",
+    "Valor",
+    "Categoria",
+    "Tipo de transação",
+    "Data",
+    "Método de pagamento",
+    "Cancelar edição"
+]

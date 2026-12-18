@@ -2,6 +2,14 @@ import sqlite3
 from pathlib import Path
 import sys
 
+ALLOWED_UPDATE_FIELDS = [
+    "description",
+    "amount",
+    "category",
+    "date",
+    "payment_method"
+]
+
 # inicialização do database
 
 def initialize_database():
@@ -91,3 +99,56 @@ def get_saved_transactions(sql_cursor):
         return None
     else:
         return saved_transactions
+
+# seleção do ID selecionado no input
+
+def get_transaction_by_id(sql_cursor, transaction_id):
+    try:
+        sql_cursor.execute("SELECT * FROM transactions WHERE id = ?", (transaction_id,))
+        selected_transaction = sql_cursor.fetchone()
+    except sqlite3.Error as id_error:
+        print("Não foi possível consultar esta transação")
+        print("Erro: ", id_error)
+    else:
+        return selected_transaction
+
+# campo de update no database
+
+def update_transaction_field(sql_connection, sql_cursor, transaction_id, field, new_value):
+    if field not in ALLOWED_UPDATE_FIELDS:
+        print("Opção inválida.")
+        return False
+    try:
+        sql_cursor.execute(f"""UPDATE transactions
+        SET {field} = ?
+        WHERE id = ?""", (new_value, transaction_id))
+        if sql_cursor.rowcount == 0:
+            sql_connection.rollback()
+            print("Transação não encontrada.")
+            return False
+        sql_connection.commit()
+        return True
+    except sqlite3.Error as update_error:
+        sql_connection.rollback()
+        print("Não foi possível realizar a mudança.")
+        print("Erro: ", update_error)
+        return 
+
+# update da categoria
+
+def update_transaction_type(sql_connection, sql_cursor, transaction_id, new_type, new_category):
+    try:
+        sql_cursor.execute("""UPDATE transactions
+        SET type = ?, category = ?
+        WHERE id = ?""", (new_type, new_category, transaction_id))
+        if sql_cursor.rowcount == 0:
+            sql_connection.rollback()
+            print("Transação não encontrada.")
+            return False
+        sql_connection.commit()
+        return True
+    except sqlite3.Error as update_error:
+        sql_connection.rollback()
+        print("Não foi possível realizar a mudança.")
+        print("Erro: ", update_error)
+        return False
