@@ -1,6 +1,7 @@
 from database import get_saved_transactions
 from decimal import Decimal
 import datetime
+from reports import get_financial_summary
 
 # função do display do main menu
 
@@ -11,7 +12,8 @@ def display_main_menu():
           "2. Consultar transações\n" \
           "3. Editar transação\n" \
           "4. Excluir transação\n" \
-          "5. Sair\n")
+          "5. Resumo financeiro\n" \
+          "6. Sair\n")
 
 # função do display das informações cadastradas
 
@@ -24,3 +26,16 @@ def display_saved_transactions(sql_cursor):
         display_date = datetime.datetime.strptime(current_transaction[5], "%Y-%m-%d")
         display_date = datetime.datetime.strftime(display_date, "%d/%m/%Y")
         print(f"ID: {current_transaction[0]}", current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz o indice da tables do SQL
+
+# display do resumo financeiro
+
+def display_financial_summary(sql_cursor):
+    summary_info = get_financial_summary(sql_cursor)
+    if summary_info is None:
+        return
+    display_income = Decimal(summary_info["total_income"])/100
+    display_expense = Decimal(summary_info["total_expenses"])/100
+    display_balance = Decimal(summary_info["balance"])/100
+    print("Total de receitas: ", f"{display_income:.2f}")
+    print("Total de despesas: ", f"{display_expense:.2f}") 
+    print("Saldo atual: ", f"{display_balance:.2f}")

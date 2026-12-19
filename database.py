@@ -169,3 +169,17 @@ def delete_transaction(sql_connection, sql_cursor, transaction_id):
         print("Não foi possível deletar a transação.")
         print("Erro: ", delete_error)
         return False
+
+# agrega os valores de receita e despesa
+
+def get_financial_totals(sql_cursor):
+    try:
+        sql_cursor.execute("""SELECT
+        COALESCE(SUM(CASE WHEN type = 'RECEITA' THEN amount ELSE 0 END), 0),
+        COALESCE(SUM(CASE WHEN type = 'DESPESA' THEN amount ELSE 0 END), 0)
+        FROM transactions;""")
+        financial_info = sql_cursor.fetchone()
+        return financial_info
+    except sqlite3.Error as financial_info_error:
+        print("Não foi possível apresentar os valores.")
+        print("Erro: ", financial_info_error)

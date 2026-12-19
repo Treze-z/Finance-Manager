@@ -92,7 +92,7 @@ def get_menu_option():
         try:
             mainoption = input("Por favor, selecione uma opção:")
             mainoption = int(mainoption)
-            if 1 <= mainoption <= 5:
+            if 1 <= mainoption <= 6:
                 return mainoption
             else:
                 print("Por favor, selecione uma opção válida")
