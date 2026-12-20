@@ -170,16 +170,31 @@ def delete_transaction(sql_connection, sql_cursor, transaction_id):
         print("Erro: ", delete_error)
         return False
 
-# agrega os valores de receita e despesa
+# agrega os valores de receita e despesa e também filtra por datas
 
-def get_financial_totals(sql_cursor):
+def get_financial_totals(sql_cursor, start_date=None, end_date=None):
+    if (start_date is None and end_date is not None) or (start_date is not None and end_date is None):
+        print("Não foi possível selecionar nenhum período.")
+        return
+    if (start_date is not None and end_date is not None) and (start_date > end_date):
+        print("Por favor, selecione um período de datas válido.")
+        return
     try:
-        sql_cursor.execute("""SELECT
-        COALESCE(SUM(CASE WHEN type = 'RECEITA' THEN amount ELSE 0 END), 0),
-        COALESCE(SUM(CASE WHEN type = 'DESPESA' THEN amount ELSE 0 END), 0)
-        FROM transactions;""")
-        financial_info = sql_cursor.fetchone()
-        return financial_info
+        if start_date is None and end_date is None:
+            sql_cursor.execute("""SELECT type, amount
+            FROM transactions;""")
+        else:
+            sql_cursor.execute("""SELECT type, amount
+            FROM transactions
+            WHERE date BETWEEN ? AND ?;""", (start_date, end_date))
+        income_total = 0
+        expense_total = 0
+        for transaction_type, amount in sql_cursor:
+            if transaction_type == "RECEITA":
+                income_total += amount
+            elif transaction_type == "DESPESA":
+                expense_total += amount
+        return income_total, expense_total
     except sqlite3.Error as financial_info_error:
         print("Não foi possível apresentar os valores.")
         print("Erro: ", financial_info_error)

@@ -1,7 +1,31 @@
 from database import initialize_database
 from transactions import register_transaction, edit_transaction, remove_transaction
 from display import display_saved_transactions, display_main_menu, display_financial_summary
-from input_handlers import get_menu_option
+from input_handlers import get_menu_option, select_option, get_report_month, get_report_year, get_date_range
+from constants import REPORT_OPTIONS
+from reports import get_month_range, get_year_range
+
+# menu dos registros por período
+
+def financial_reports_menu(sql_cursor):
+    while True:
+        report_option = select_option(REPORT_OPTIONS, "Por favor, selecione uma opção: ")
+        if report_option == "Voltar ao menu principal":
+            break
+        elif report_option == "Resumo geral":
+            display_financial_summary(sql_cursor)
+        elif report_option == "Relatório mensal":
+            month = get_report_month()
+            year = get_report_year()
+            start_date, end_date = get_month_range(year, month)
+            display_financial_summary(sql_cursor, start_date, end_date)
+        elif report_option == "Relatório anual":
+            year = get_report_year()
+            start_date, end_date = get_year_range(year)
+            display_financial_summary(sql_cursor, start_date, end_date)
+        elif report_option == "Período personalizado":
+            start_date, end_date = get_date_range()
+            display_financial_summary(sql_cursor, start_date, end_date)
 
 # começo do loop de novo registro
 
@@ -20,7 +44,7 @@ def main():
             elif menu_option == 4:
                 remove_transaction(sql_connection, sql_cursor)
             elif menu_option == 5:
-                display_financial_summary(sql_cursor)
+                financial_reports_menu(sql_cursor)
             elif menu_option == 6:
                 break
     finally: # ocorre mesmo quando há um except

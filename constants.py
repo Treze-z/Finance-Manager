@@ -37,3 +37,11 @@ EDIT_OPTIONS = [
     "Método de pagamento",
     "Cancelar edição"
 ]
+
+REPORT_OPTIONS = [
+    "Resumo geral",
+    "Relatório mensal",
+    "Relatório anual",
+    "Período personalizado",
+    "Voltar ao menu principal"
+]

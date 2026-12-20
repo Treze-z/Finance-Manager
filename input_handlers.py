@@ -49,24 +49,61 @@ def get_transaction_amount():
             elif amount > 0:
                 break # término do loop caso consiga converter o valor da string para decimal
         except InvalidOperation: 
-            print("Por favor digite um valor válido.") # mensagem que aparece caso a conversão do decimal falhe
+            print("Por favor, digite um valor válido.") # mensagem que aparece caso a conversão do decimal falhe
     amount_cents = int(amount * 100) # conversão de decimal para int, necessário para armazenamento no sql pois a coluna é INTEGER
     return amount_cents
 
-# função da conversão de data
+# função da captura e conversão de data
 
-def get_transaction_date():
+def get_transaction_date(message="Digite uma data: "):
     while True: 
         try:
-            date = (input("Digite uma data: "))
+            date = input(message)
             convert_date = datetime.datetime.strptime(date, "%d/%m/%Y") # converte o valor do input de string em datetime, corrige para o valor de data correto
             date = convert_date
             break
         except ValueError:
-            print("Por favor insira uma data válida.")
+            print("Por favor, insira uma data válida.")
             continue
     date_iso = datetime.datetime.strftime(date, "%Y-%m-%d") # armazena a data em forma iso 8601, melhor para organização das tables no sql
     return date_iso
+
+# função de seleção do período de datas
+
+def get_date_range():
+    while True:
+        start_date = get_transaction_date("Selecione a data inicial: ")
+        end_date = get_transaction_date("Selecione a data final: ")
+        if start_date > end_date:
+            print("Por favor, selecione um período válido.")
+            continue
+        return start_date, end_date
+
+# função de seleção mensal
+
+def get_report_month():
+    while True:
+        try:
+            month = int(input("Selecione o mês desejado: "))
+            if month < 1 or month > 12:
+                print("Por favor, selecione um mês válido")
+                continue
+            return month
+        except ValueError:
+            print("Por favor, selecione um mês válido.")
+
+# função de seleção anual
+
+def get_report_year():
+    while True:
+        try:
+            year = int(input("Selecione o ano desejado: "))
+            if year < 1 or year > 9999:
+                print("Por favor, selecione um ano válido.")
+                continue
+            return year
+        except ValueError:
+            print("Por favor, selecione um ano válido.")
 
 # função da descrição
 
