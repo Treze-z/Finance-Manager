@@ -198,3 +198,22 @@ def get_financial_totals(sql_cursor, start_date=None, end_date=None):
     except sqlite3.Error as financial_info_error:
         print("Não foi possível apresentar os valores.")
         print("Erro: ", financial_info_error)
+
+# chama os valores por categoria e período
+
+def get_transactions_by_type_and_period(sql_cursor, transaction_type, start_date, end_date):
+    if start_date > end_date:
+        print("Por favor, selecione uma data válida.")
+        return
+    try:
+        sql_cursor.execute("""SELECT category, amount
+        FROM transactions
+        WHERE type = ?
+        AND date BETWEEN ? AND ?;""", (transaction_type, start_date, end_date))
+        saved_info = sql_cursor.fetchall()
+        return saved_info
+    except sqlite3.Error as search_error:
+        print("Não foi possível localizar essa pesquisa.")
+        print("Erro:", search_error)
+        return None
+    

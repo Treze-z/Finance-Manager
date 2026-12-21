@@ -42,6 +42,7 @@ REPORT_OPTIONS = [
     "Resumo geral",
     "Relatório mensal",
     "Relatório anual",
+    "Relatório por categoria",
     "Período personalizado",
     "Voltar ao menu principal"
 ]
