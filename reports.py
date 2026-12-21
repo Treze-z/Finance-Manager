@@ -57,7 +57,7 @@ def get_category_percentages(category_totals):
         percentage_dict[category] =  Decimal(amount)/total_amount*100
     return percentage_dict
 
-# função de organização crescente dos valores das categorias
+# função de organização decrescente dos valores das categorias
 
 def sort_categories_by_amount(category_totals):
     if category_totals is None:

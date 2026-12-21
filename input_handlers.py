@@ -65,7 +65,7 @@ def get_transaction_date(message="Digite uma data: "):
         except ValueError:
             print("Por favor, insira uma data válida.")
             continue
-    date_iso = datetime.datetime.strftime(date, "%Y-%m-%d") # armazena a data em forma iso 8601, melhor para organização das tables no sql
+    date_iso = date.date().isoformat() # armazena a data em forma iso 8601, melhor para organização das tables no sql
     return date_iso
 
 # função de seleção do período de datas
