@@ -292,3 +292,52 @@ def filter_transactions_by_amount(sql_cursor, min_amount, max_amount):
         print("Não foi possível identificar esse intervalo.")
         print("Erro:", transaction_error)
         return None
+
+# filtro de transação, data, valor e categoria
+
+def filter_transactions(sql_cursor, search_term=None, transaction_type=None, category=None, payment_method=None, start_date=None, end_date=None, min_amount=None, max_amount=None):
+    conditions = []
+    parameters = []
+    if transaction_type is not None:
+        conditions.append("type = ?")
+        parameters.append(transaction_type)
+    if category is not None:
+        conditions.append("category = ?")
+        parameters.append(category)
+    if payment_method is not None:
+        conditions.append("payment_method = ?")
+        parameters.append(payment_method)
+    if search_term is not None:
+        escaped_term = search_term.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        conditions.append("description LIKE '%' || ? || '%' ESCAPE '!'")
+        parameters.append(escaped_term)
+    if (start_date is None) and (end_date is not None) or (start_date is not None) and (end_date is None):
+        print("Por favor, selecione um período válido.")
+        return None
+    if (start_date is not None) and (end_date is not None):
+        if start_date > end_date:
+            print("Por favor, selecione um período válido.")
+            return None
+        conditions.append("date BETWEEN ? AND ?")
+        parameters.extend([start_date, end_date])
+    if (min_amount is None) and (max_amount is not None) or (min_amount is not None) and (max_amount is None):
+        print("Por favor, selecione um valor válido.")
+        return None
+    if (min_amount is not None) and (max_amount is not None):
+        if min_amount > max_amount:
+            print("Por favor, selecione um intervalo válido.")
+            return None
+        conditions.append("amount BETWEEN ? AND ?")
+        parameters.extend([min_amount, max_amount])
+    query = "SELECT * FROM transactions"
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+    query += " ORDER BY id ASC;"
+    try:
+        sql_cursor.execute(query, parameters)
+        fitered_transactions = sql_cursor.fetchall()
+        return fitered_transactions
+    except sqlite3.Error as filter_error:
+        print("Não foi possível aplicar esse filtro.")
+        print("Erro:", filter_error)
+        return None
