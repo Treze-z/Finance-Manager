@@ -256,3 +256,22 @@ def filter_transactions_by_field(sql_cursor, field, filter_value):
         print("Não foi possível identificar este filtro.")
         print("Erro:", filter_error)
         return None
+
+# pesquisa por período
+
+def filter_transactions_by_period(sql_cursor, start_date, end_date):
+    if start_date > end_date:
+        print("Por favor, selecione um intervalo válido.")
+        return None
+    try: 
+        sql_cursor.execute("""SELECT *
+        FROM transactions
+        WHERE date BETWEEN ? AND ?
+        ORDER BY id ASC;""", (start_date, end_date))
+        period_result = sql_cursor.fetchall()
+        return period_result
+    except sqlite3.Error as period_error:
+        print("Não foi possível localizar essa data.")
+        print("Erro:", period_error)
+        return None
+    
