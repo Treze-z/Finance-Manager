@@ -26,10 +26,10 @@ def select_option(options, message):
 
 # função do valor do registro
     
-def get_transaction_amount():
+def get_transaction_amount(message = "Digite o valor da transação: "):
     while True: # while para detectar se o valor é válido
         try:
-            amount = (input("Digite o valor da transação: ")) # recebe o input do usuário como string e armazena em amount
+            amount = (input(message)) # recebe o input do usuário como string e armazena em amount
             if amount == "":
                 print("Por favor digite um valor.")
                 continue # repetição do loop caso o valor seja uma string vazia
@@ -182,3 +182,14 @@ def get_filter_value(field):
         all_categories = INCOME_CATEGORIES + EXPENSE_CATEGORIES
         combined_categories = list(dict.fromkeys(all_categories))
         return select_option(combined_categories, "Escolha a categoria: ")
+
+# input do filtro com valor mínimo e máximo
+
+def get_amount_range():
+    while True:
+        min_amount = get_transaction_amount("Digite o valor mínimo: ")
+        max_amount = get_transaction_amount("Digite o valor máximo: ")
+        if min_amount > max_amount:
+            print("Por favor, selecione um valor válido.")
+            continue
+        return min_amount, max_amount

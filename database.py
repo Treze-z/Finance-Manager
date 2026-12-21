@@ -274,4 +274,21 @@ def filter_transactions_by_period(sql_cursor, start_date, end_date):
         print("Não foi possível localizar essa data.")
         print("Erro:", period_error)
         return None
-    
+
+# filtro do valores inputados
+
+def filter_transactions_by_amount(sql_cursor, min_amount, max_amount):
+    if min_amount > max_amount:
+        print("Por favor, selecione um valor válido.")
+        return None
+    try: 
+        sql_cursor.execute("""SELECT *
+        FROM transactions
+        WHERE amount BETWEEN ? AND ?
+        ORDER BY id ASC;""", (min_amount, max_amount))
+        transactions_result = sql_cursor.fetchall()
+        return transactions_result
+    except sqlite3.Error as transaction_error:
+        print("Não foi possível identificar esse intervalo.")
+        print("Erro:", transaction_error)
+        return None
