@@ -10,6 +10,12 @@ ALLOWED_UPDATE_FIELDS = [
     "payment_method"
 ]
 
+ALLOWED_FILTER_FIELDS = [
+    "type",
+    "category",
+    "payment_method"
+]
+
 # inicialização do database
 
 def initialize_database():
@@ -232,3 +238,21 @@ def search_transactions_by_description(sql_cursor, search_term):
         print("Não foi possível realizar a pesquisa.")
         print("Erro:", search_error)
         return None 
+
+# pesquisas por categoria, tipo de transação e método de pagamento
+
+def filter_transactions_by_field(sql_cursor, field, filter_value):
+    if field not in ALLOWED_FILTER_FIELDS:
+        print("Não foi possível identificar esse filtro.")
+        return None
+    try:
+        sql_cursor.execute(f"""SELECT *
+        FROM transactions
+        WHERE {field} = ?
+        ORDER BY id ASC;""", (filter_value,))
+        filter_result = sql_cursor.fetchall()
+        return filter_result
+    except sqlite3.Error as filter_error:
+        print("Não foi possível identificar este filtro.")
+        print("Erro:", filter_error)
+        return None

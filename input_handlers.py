@@ -1,5 +1,6 @@
 from decimal import Decimal, InvalidOperation
 import datetime
+from constants import PAYMENT_METHODS, INCOME_CATEGORIES, EXPENSE_CATEGORIES
 
 # função da seleção de opções
 
@@ -169,3 +170,15 @@ def get_search_term():
     while search_term == "":
         search_term = input("Por favor, digite a descrição que deseja pesquisar.").strip()
     return search_term
+
+# input do filtro escolhido
+
+def get_filter_value(field):
+    if field == "type":
+        return get_transaction_type()
+    elif field == "payment_method":
+        return select_option(PAYMENT_METHODS, "Escolha o método de pagamento:")
+    elif field == "category":
+        all_categories = INCOME_CATEGORIES + EXPENSE_CATEGORIES
+        combined_categories = list(dict.fromkeys(all_categories))
+        return select_option(combined_categories, "Escolha a categoria: ")
