@@ -46,3 +46,15 @@ REPORT_OPTIONS = [
     "Período personalizado",
     "Voltar ao menu principal"
 ]
+
+SEARCH_OPTIONS = [
+    "Filtrar por descrição",
+    "Filtrar por tipo",
+    "Filtrar por categoria",
+    "Filtrar por método de pagamento",
+    "Filtrar por período",
+    "Filtrar por intervalo de valores",
+    "Executar pesquisa",
+    "Limpar filtros",
+    "Voltar ao menu principal"
+]

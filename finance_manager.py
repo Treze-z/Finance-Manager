@@ -1,8 +1,8 @@
-from database import initialize_database
+from database import initialize_database, filter_transactions
 from transactions import register_transaction, edit_transaction, remove_transaction
-from display import display_saved_transactions, display_main_menu, display_financial_summary, display_category_report
-from input_handlers import get_menu_option, select_option, get_report_month, get_report_year, get_date_range, get_transaction_type
-from constants import REPORT_OPTIONS
+from display import display_main_menu, display_financial_summary, display_category_report, display_transactions
+from input_handlers import get_menu_option, select_option, get_report_month, get_report_year, get_date_range, get_transaction_type, get_search_term, get_filter_value, get_amount_range
+from constants import REPORT_OPTIONS, SEARCH_OPTIONS
 from reports import get_month_range, get_year_range
 
 # menu dos registros por período
@@ -31,6 +31,33 @@ def financial_reports_menu(sql_cursor):
             start_date, end_date = get_date_range()
             display_financial_summary(sql_cursor, start_date, end_date)
 
+# menu das transações com pesquisa e filtros
+
+def transaction_search_menu(sql_cursor):
+    filters = {}
+    while True:
+        search_option = select_option(SEARCH_OPTIONS, "Selecione como deseja ver suas transações!")
+        if search_option == "Voltar ao menu principal":
+            break
+        elif search_option == "Filtrar por descrição":
+            filters["search_term"] = get_search_term()
+        elif search_option == "Filtrar por tipo":
+            filters["transaction_type"] = get_filter_value("type")
+        elif search_option == "Filtrar por categoria":
+            filters["category"] = get_filter_value("category")
+        elif search_option == "Filtrar por método de pagamento":
+            filters["payment_method"] = get_filter_value("payment_method")
+        elif search_option == "Filtrar por período":
+            filters["start_date"], filters["end_date"] = get_date_range()
+        elif search_option == "Filtrar por intervalo de valores":
+            filters["min_amount"], filters["max_amount"] = get_amount_range()
+        elif search_option == "Executar pesquisa":
+            filtered_transactions = filter_transactions(sql_cursor, **filters)
+            display_transactions(filtered_transactions)
+        elif search_option == "Limpar filtros":
+            filters.clear()
+            print("Filtros removidos.")
+
 # começo do loop de novo registro
 
 def main():
@@ -42,7 +69,7 @@ def main():
             if menu_option == 1:
                 register_transaction(sql_connection,sql_cursor)
             elif menu_option == 2:
-                display_saved_transactions(sql_cursor)
+                transaction_search_menu(sql_cursor)
             elif menu_option == 3:
                 edit_transaction(sql_connection, sql_cursor)
             elif menu_option == 4:
@@ -57,3 +84,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
