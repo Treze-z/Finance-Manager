@@ -216,4 +216,19 @@ def get_transactions_by_type_and_period(sql_cursor, transaction_type, start_date
         print("Não foi possível localizar essa pesquisa.")
         print("Erro:", search_error)
         return None
-    
+
+# pesquisa e filtro no banco de dados
+
+def search_transactions_by_description(sql_cursor, search_term):
+    try:
+        escaped_term = search_term.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        sql_cursor.execute("""SELECT *
+        FROM transactions
+        WHERE description LIKE '%' || ? || '%' ESCAPE '!'
+        ORDER BY id ASC;""", (escaped_term,))
+        search_result = sql_cursor.fetchall()
+        return search_result
+    except sqlite3.Error as search_error:
+        print("Não foi possível realizar a pesquisa.")
+        print("Erro:", search_error)
+        return None 

@@ -161,3 +161,11 @@ def confirm_action(message):
             return False
         else:
             print("Por favor, selecione uma opção válida.")
+
+# validação do termo de pesquisa
+
+def get_search_term():
+    search_term = input("Digite a descrição: ").strip()
+    while search_term == "":
+        search_term = input("Por favor, digite a descrição que deseja pesquisar.").strip()
+    return search_term
