@@ -13,7 +13,8 @@ def display_main_menu():
           "3. Editar transação\n" \
           "4. Excluir transação\n" \
           "5. Relatórios financeiros\n" \
-          "6. Sair\n")
+          "6. Controle de orçamentos\n" \
+          "7. Sair\n")
 
 # função do display das informações cadastradas
 

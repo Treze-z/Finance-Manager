@@ -1,9 +1,10 @@
 from database import initialize_database, filter_transactions
 from transactions import register_transaction, edit_transaction, remove_transaction
-from display import display_main_menu, display_financial_summary, display_category_report, display_transactions, display_period_comparison
+from display import display_main_menu, display_financial_summary, display_category_report, display_transactions, display_period_comparison, display_saved_budgets, display_budget_report
 from input_handlers import get_menu_option, select_option, get_report_month, get_report_year, get_date_range, get_transaction_type, get_search_term, get_filter_value, get_amount_range
-from constants import REPORT_OPTIONS, SEARCH_OPTIONS
+from constants import REPORT_OPTIONS, SEARCH_OPTIONS, BUDGET_OPTIONS
 from reports import get_month_range, get_year_range
+from budgets import register_budget, edit_budget, remove_budget, get_budget_spending
 
 # menu dos registros por período
 
@@ -64,6 +65,31 @@ def transaction_search_menu(sql_cursor):
             filters.clear()
             print("Filtros removidos.")
 
+# menu do budget 
+
+def budget_menu(sql_connection, sql_cursor):
+    while True:
+        budget_option = select_option(BUDGET_OPTIONS, "Selecione uma opção do menu do orçamento.")
+        if budget_option == "Voltar ao menu principal":
+            break
+        elif budget_option == "Cadastrar orçamento":
+            register_budget(sql_connection, sql_cursor)
+        elif budget_option == "Consultar orçamentos":
+            year_option = get_report_year()
+            month_option = get_report_month()
+            display_saved_budgets(sql_cursor, month_option, year_option)
+        elif budget_option == "Editar orçamento":
+            edit_budget(sql_connection, sql_cursor)
+        elif budget_option == "Excluir orçamento":
+            remove_budget(sql_connection, sql_cursor)
+        elif budget_option == "Acompanhamento de orçamentos":
+            year_report = get_report_year()
+            month_report = get_report_month()
+            budget_speding = get_budget_spending(sql_cursor, month_report, year_report)
+            display_budget_report(budget_speding, month_report, year_report)
+
+            
+
 # começo do loop de novo registro
 
 def main():
@@ -83,6 +109,8 @@ def main():
             elif menu_option == 5:
                 financial_reports_menu(sql_cursor)
             elif menu_option == 6:
+                budget_menu(sql_connection, sql_cursor)
+            elif menu_option == 7:
                 break
     finally: # ocorre mesmo quando há um except
         sql_cursor.close() # fecha o cursor

@@ -59,3 +59,12 @@ SEARCH_OPTIONS = [
     "Limpar filtros",
     "Voltar ao menu principal"
 ]
+
+BUDGET_OPTIONS = [
+    "Cadastrar orçamento",
+    "Consultar orçamentos",
+    "Editar orçamento",
+    "Excluir orçamento",
+    "Acompanhamento de orçamentos",
+    "Voltar ao menu principal"
+]
