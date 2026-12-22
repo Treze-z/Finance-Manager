@@ -44,6 +44,7 @@ REPORT_OPTIONS = [
     "Relatório anual",
     "Relatório por categoria",
     "Período personalizado",
+    "Comparação entre períodos",
     "Voltar ao menu principal"
 ]
 

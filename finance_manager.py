@@ -1,6 +1,6 @@
 from database import initialize_database, filter_transactions
 from transactions import register_transaction, edit_transaction, remove_transaction
-from display import display_main_menu, display_financial_summary, display_category_report, display_transactions
+from display import display_main_menu, display_financial_summary, display_category_report, display_transactions, display_period_comparison
 from input_handlers import get_menu_option, select_option, get_report_month, get_report_year, get_date_range, get_transaction_type, get_search_term, get_filter_value, get_amount_range
 from constants import REPORT_OPTIONS, SEARCH_OPTIONS
 from reports import get_month_range, get_year_range
@@ -30,6 +30,12 @@ def financial_reports_menu(sql_cursor):
         elif report_option == "Período personalizado":
             start_date, end_date = get_date_range()
             display_financial_summary(sql_cursor, start_date, end_date)
+        elif report_option == "Comparação entre períodos":
+            print("Por favor, selecione o primeiro período que deseja comparar.")
+            first_start_date, first_end_date = get_date_range()
+            print("Por favor, selecione o segundo período que deseja comparar.")
+            second_start_date, second_end_date = get_date_range()
+            display_period_comparison(sql_cursor, first_start_date, first_end_date, second_start_date, second_end_date)
 
 # menu das transações com pesquisa e filtros
 
