@@ -1,7 +1,8 @@
-from database import insert_budget, get_budget_by_id, update_budget, delete_budget
+from database import insert_budget, get_budget_by_id, update_budget, delete_budget, get_budgets_by_period
 from constants import EXPENSE_CATEGORIES
 from input_handlers import select_option, get_transaction_amount, get_report_month, get_report_year, get_transaction_id, confirm_action
 from display import display_saved_budgets
+from reports import get_month_range, get_category_totals
 
 # registro do orçamento
 
@@ -53,3 +54,24 @@ def remove_budget(sql_connection, sql_cursor):
     if success:
         print("Orçamento excluído com sucesso!")
      
+# somatória das categorias para definir o total gasto 
+
+def get_budget_spending(sql_cursor, month, year):
+    saved_budgets = get_budgets_by_period(sql_cursor, month, year)
+    if saved_budgets is None:
+        return None
+    elif not saved_budgets:
+        return []
+    start_date, end_date = get_month_range(year, month)
+    expense_totals = get_category_totals(sql_cursor, "DESPESA", start_date, end_date)
+    if expense_totals is None:
+        return None
+    budget_spending = []
+    for current_budget in saved_budgets:
+        category = current_budget[1]
+        budget_amount = current_budget[2]
+        spent_amount = expense_totals.get(category, 0)
+        budget_spending.append({"category": category,
+        "budget_amount": budget_amount,
+        "spent_amount": spent_amount})
+    return budget_spending
