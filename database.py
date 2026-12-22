@@ -67,7 +67,7 @@ def initialize_database():
         sys.exit(1)
     return sql_connection, sql_cursor
 
-# função de insert no SQL
+# função de insert na tabela transactions do SQL
 
 def insert_transaction(sql_connection, sql_cursor, description, amount_cents, selected_category, transaction_type, date_iso, selected_method):
     while True:
@@ -100,6 +100,27 @@ def insert_transaction(sql_connection, sql_cursor, description, amount_cents, se
             print("Os valores informados não são válidos.")
             print("Erro:", check_error)
             break
+
+# função de insert na tabela budget do SQl
+
+def insert_budget(sql_connection, sql_cursor, category, amount, month, year):
+    try:
+        sql_cursor.execute("""INSERT INTO budgets (category, amount, month, year)
+        VALUES (?, ?, ?, ?)""",(category, amount, month, year))
+        sql_connection.commit()
+        return True
+    except sqlite3.IntegrityError as integrity_error:
+        sql_connection.rollback()
+        if integrity_error.sqlite_errorcode == sqlite3.SQLITE_CONSTRAINT_UNIQUE:
+            print("Já existe um orçamento para essa categoria no mês e ano selecionados.")
+        else:
+            print("Por favor, insira um valor válido.")
+        return False
+    except sqlite3.Error as budget_error:
+        sql_connection.rollback()
+        print("Falha ao cadastrar o orçamento.")
+        print("Erro: ", budget_error)
+        return False
 
 # recupera os registros do banco de dados
 
