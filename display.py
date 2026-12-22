@@ -1,4 +1,4 @@
-from database import get_saved_transactions
+from database import get_saved_transactions, get_budgets_by_period
 from decimal import Decimal
 import datetime
 from reports import get_financial_summary, get_category_totals, get_category_percentages, sort_categories_by_amount, compare_financial_periods
@@ -23,6 +23,22 @@ def display_saved_transactions(sql_cursor):
         return
     display_transactions(saved_transactions)
     
+# display dos orçamentos cadastrados
+
+def display_saved_budgets(sql_cursor, month, year):
+    saved_budgets = get_budgets_by_period(sql_cursor, month, year)
+    if saved_budgets is None:
+        return
+    elif not saved_budgets:
+        print("Não existe orçamento cadastrado para o período")
+        return
+    print(f"Orçamentos cadastrados - {month:02d}/{year:04d}")
+    print(f"{'ID':<6}{'Categoria':<20}{'Limite de gastos':>20}")
+    print("-" * 46)
+    for current_budget in saved_budgets:  
+        display_amount = Decimal(current_budget[2]) / 100
+        formatted_amount = f"R$ {display_amount:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        print(f"{current_budget[0]:<6}{current_budget[1]:<20}{formatted_amount:>20}")
 
 # display do resumo financeiro
 

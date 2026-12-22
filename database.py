@@ -135,6 +135,22 @@ def get_saved_transactions(sql_cursor):
     else:
         return saved_transactions
 
+# recupera os registros do banco budget
+
+def get_budgets_by_period(sql_cursor, month, year):
+    try:
+        sql_cursor.execute("""SELECT id, category, amount, month, year
+        FROM budgets
+        WHERE month = ? AND year = ?
+        ORDER BY id ASC""", (month, year))
+        saved_budgets = sql_cursor.fetchall()
+        return saved_budgets
+    except sqlite3.Error as budget_query_error:
+        print("Não foi possível recuperar seus orçamentos")
+        print("Erro:", budget_query_error)
+        return None
+
+
 # seleção do ID selecionado no input
 
 def get_transaction_by_id(sql_cursor, transaction_id):
