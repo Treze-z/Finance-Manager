@@ -135,6 +135,8 @@ def main():
             elif menu_option == 6:
                 budget_menu(sql_connection, sql_cursor)
             elif menu_option == 7:
+                export_backup_menu(sql_connection, sql_cursor)
+            elif menu_option == 8:
                 break
     finally: # ocorre mesmo quando há um except
         sql_cursor.close() # fecha o cursor
