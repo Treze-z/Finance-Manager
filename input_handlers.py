@@ -139,10 +139,10 @@ def get_menu_option():
 
 # função do input pra selecionar o ID
 
-def get_transaction_id():
+def get_transaction_id(message = "Por favor, selecione o ID da transação."):
     while True:
         try:
-            id_option = input("Por favor, selecione o ID da transação.")
+            id_option = input(message)
             id_option = int(id_option)
             if  1 <= id_option <= 9223372036854775807:
                 return id_option

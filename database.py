@@ -386,3 +386,36 @@ def filter_transactions(sql_cursor, search_term=None, transaction_type=None, cat
         print("Não foi possível aplicar esse filtro.")
         print("Erro:", filter_error)
         return None
+
+# procura do registro para edição de orçamento
+
+def get_budget_by_id(sql_cursor, budget_id, month, year):
+    try:
+        sql_cursor.execute("""SELECT id, category, amount, month, year
+        FROM budgets
+        WHERE id = ? AND month = ? AND year = ?""", (budget_id, month, year))
+        budget_register = sql_cursor.fetchone()
+        return budget_register
+    except sqlite3.Error as register_error:
+        print("Não foi possível localizar o orçamento.")
+        print("Erro:", register_error)
+        return None
+
+# atualiza o valor do orçamento encontrado
+
+def update_budget(sql_connection, sql_cursor, budget_id, amount, month, year):
+    try:
+        sql_cursor.execute("""UPDATE budgets
+        SET amount = ?
+        WHERE id = ? AND month = ? AND year = ?""", (amount, budget_id, month, year))
+        if sql_cursor.rowcount == 0:
+            sql_connection.rollback()
+            print("Orçamento não encontrado para o período selecionado.")
+            return False
+        sql_connection.commit()
+        return True
+    except sqlite3.Error as update_budget_error:
+        sql_connection.rollback()
+        print("Não foi possível realizar a mudança.")
+        print("Erro: ", update_budget_error)
+        return False
