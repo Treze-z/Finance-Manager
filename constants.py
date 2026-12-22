@@ -6,6 +6,16 @@ DATABASE_PATH = DATABASE_DIR / "finance_manager.db"
 EXPORTS_DIR = BASE_DIR / "Exports"
 BACKUPS_DIR = BASE_DIR / "Backups"
 
+CSV_HEADERS = [
+    "ID",
+    "Descrição",
+    "Valor",
+    "Categoria",
+    "Tipo",
+    "Data",
+    "Método de pagamento"
+]
+
 INCOME_CATEGORIES = [
     "Salário",
     "Freelance",
