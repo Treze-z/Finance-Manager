@@ -149,3 +149,34 @@ def display_period_comparison(sql_cursor, first_start_date, first_end_date, seco
         else: 
             formatted_percentage = f"{difference_sign}{abs(percentage_change):.2f}%".replace(".", ",")
         print(f"{indicator_label:<15}{formatted_first_value:>20}{formatted_second_value:>20}{formatted_difference:>20}{formatted_percentage:>15}")
+
+# display do orçamento
+
+def display_budget_report(budget_spending, month, year):
+    if budget_spending is None:
+        print("Não foi possível gerar o relatório.")
+        return
+    if not budget_spending:
+        print("Não existem orçamentos cadastrados para o período selecionado.")
+        return
+    print(f"Acompanhamento de orçamentos - {month:02d}/{year:04d}")
+    print("-" * 116)
+    print(f"{'Categoria':<18}{'Orçamento':>20}{'Gasto':>20}{'Disponível':>20}{'Utilizado':>14}  {'Situação':<22}")
+    for current_budget in budget_spending:
+        category = current_budget["category"]
+        budget_amount = current_budget["budget_amount"]
+        display_amount = Decimal(budget_amount) / 100
+        spent_amount = current_budget["spent_amount"]
+        display_spent = Decimal(spent_amount) / 100
+        available_amount = current_budget["available_amount"]
+        display_available = Decimal(available_amount) / 100
+        used_percentage = current_budget["used_percentage"]
+        budget_status = current_budget["budget_status"]
+        formatted_budget = f"R$ {display_amount:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        formatted_spent = f"R$ {display_spent:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        if display_available < 0:
+            formatted_available = f"-R$ {abs(display_available):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        else:
+            formatted_available = f"R$ {display_available:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        formatted_percentage = f"{used_percentage:.2f}%".replace(".", ",")
+        print(f"{category:<18}{formatted_budget:>20}{formatted_spent:>20}{formatted_available:>20}{formatted_percentage:>14}  {budget_status:<22}")
