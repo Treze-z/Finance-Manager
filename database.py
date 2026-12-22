@@ -1,6 +1,6 @@
 import sqlite3
-from pathlib import Path
 import sys
+from constants import DATABASE_DIR, DATABASE_PATH
 
 ALLOWED_UPDATE_FIELDS = [
     "description",
@@ -21,16 +21,11 @@ ALLOWED_FILTER_FIELDS = [
 def initialize_database():
     sql_connection = None
     try:
-        # criação do diretório para o database
-        
-        base_directory = Path(__file__).resolve().parent # cria um caminho absoluto do diretório onde está localizado o arquivo
-        database_directory = base_directory / "Database" # constrói o caminho da pasta Database
-        database_directory.mkdir(parents=True, exist_ok=True) # caso não exista, vai criar o diretório Database
-        database_path = database_directory / "finance_manager.db" # representa o caminho completo do arquivo
+        DATABASE_DIR.mkdir(parents=True, exist_ok=True) # caso não exista, vai criar o diretório Database
         
         # conexão do database
-
-        sql_connection = sqlite3.connect(database_path) # faz a conexão com o banco do sqlite
+        
+        sql_connection = sqlite3.connect(DATABASE_PATH) # faz a conexão com o banco do sqlite
         sql_cursor = sql_connection.cursor() # permite executar os comandos do SQL e recupera os resultados
         
         # criação da tabela caso não exista

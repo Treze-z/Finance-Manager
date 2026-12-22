@@ -1,3 +1,11 @@
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+DATABASE_DIR = BASE_DIR / "Database"
+DATABASE_PATH = DATABASE_DIR / "finance_manager.db"
+EXPORTS_DIR = BASE_DIR / "Exports"
+BACKUPS_DIR = BASE_DIR / "Backups"
+
 INCOME_CATEGORIES = [
     "Salário",
     "Freelance",
