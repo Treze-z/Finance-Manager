@@ -221,6 +221,24 @@ def delete_transaction(sql_connection, sql_cursor, transaction_id):
         print("Erro: ", delete_error)
         return False
 
+# deleta o orçamento criado
+
+def delete_budget(sql_connection, sql_cursor, budget_id, month, year):
+    try:
+        sql_cursor.execute("""DELETE FROM budgets
+        WHERE id = ? AND month = ? AND year = ?""", (budget_id, month, year))
+        if sql_cursor.rowcount == 0:
+            sql_connection.rollback()
+            print("Orçamento não encontrado.")
+            return False
+        sql_connection.commit()
+        return True
+    except sqlite3.Error as delete_budget_error:
+        sql_connection.rollback()
+        print("Não foi possível deletar o orçamento")
+        print("Erro:", delete_budget_error)
+        return False
+
 # agrega os valores de receita e despesa e também filtra por datas
 
 def get_financial_totals(sql_cursor, start_date=None, end_date=None):

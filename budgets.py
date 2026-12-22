@@ -1,6 +1,6 @@
-from database import insert_budget, get_budget_by_id, update_budget
+from database import insert_budget, get_budget_by_id, update_budget, delete_budget
 from constants import EXPENSE_CATEGORIES
-from input_handlers import select_option, get_transaction_amount, get_report_month, get_report_year, get_transaction_id
+from input_handlers import select_option, get_transaction_amount, get_report_month, get_report_year, get_transaction_id, confirm_action
 from display import display_saved_budgets
 
 # registro do orçamento
@@ -31,3 +31,25 @@ def edit_budget(sql_connection, sql_cursor):
     success = update_budget(sql_connection, sql_cursor, selected_budget_id, new_amount, month_edit_budget, year_edit_budget)
     if success:
         print("Orçamento atualizado com sucesso!")
+
+# removendo o registro do orçamento do banco
+
+def remove_budget(sql_connection, sql_cursor):
+    year_remove_budget = get_report_year()
+    month_remove_budget = get_report_month()
+    budgets_to_remove = display_saved_budgets(sql_cursor, month_remove_budget, year_remove_budget)
+    if not budgets_to_remove:
+        return
+    removed_budget_id = get_transaction_id("Selecione o ID do orçamento que deseja apagar.")
+    found_budget = get_budget_by_id(sql_cursor, removed_budget_id, month_remove_budget, year_remove_budget)
+    if found_budget is None:
+        print("Não foi possível encontrar o orçamento no período selecionado.")
+        return
+    confirmation = confirm_action("Deseja realmente excluir este orçamento? S/N")
+    if not confirmation:
+        print("Operação cancelada.")
+        return
+    success = delete_budget(sql_connection, sql_cursor, removed_budget_id, month_remove_budget, year_remove_budget)
+    if success:
+        print("Orçamento excluído com sucesso!")
+     
