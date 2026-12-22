@@ -3,6 +3,7 @@ from constants import EXPENSE_CATEGORIES
 from input_handlers import select_option, get_transaction_amount, get_report_month, get_report_year, get_transaction_id, confirm_action
 from display import display_saved_budgets
 from reports import get_month_range, get_category_totals
+from decimal import Decimal
 
 # registro do orçamento
 
@@ -71,7 +72,11 @@ def get_budget_spending(sql_cursor, month, year):
         category = current_budget[1]
         budget_amount = current_budget[2]
         spent_amount = expense_totals.get(category, 0)
+        available_amount = budget_amount - spent_amount
+        used_percentage = Decimal(spent_amount) / Decimal(budget_amount) * 100
         budget_spending.append({"category": category,
         "budget_amount": budget_amount,
-        "spent_amount": spent_amount})
+        "spent_amount": spent_amount,
+        "available_amount": available_amount,
+        "used_percentage": used_percentage})
     return budget_spending
