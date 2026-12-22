@@ -44,6 +44,14 @@ def initialize_database():
         date TEXT NOT NULL,
         payment_method TEXT NOT NULL
         );""")
+        sql_cursor.execute("""CREATE TABLE IF NOT EXISTS budgets (
+        id INTEGER PRIMARY KEY,
+        category TEXT NOT NULL,
+        amount INTEGER NOT NULL CHECK (typeof(amount) = 'integer' AND amount > 0),
+        month INTEGER NOT NULL CHECK (typeof(month) = 'integer' AND month BETWEEN 1 AND 12),
+        year INTEGER NOT NULL CHECK (typeof(year) = 'integer' AND year BETWEEN 1 AND 9999),
+        UNIQUE (category, month, year)
+        )""")
         sql_connection.commit()
     except OSError as system_error:
         print("Não foi possível acessar o diretório do banco de dados. Tente novamente.")
