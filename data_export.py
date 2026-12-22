@@ -49,3 +49,15 @@ def export_all_transactions(sql_cursor):
         return
     file_path = write_transactions_to_csv(transactions)
     return file_path
+
+# exportação de dados por período
+
+def export_transactions_by_period(sql_cursor, start_date, end_date):
+    transactions = filter_transactions(sql_cursor, start_date=start_date, end_date=end_date)
+    if transactions is None:
+        return
+    if not transactions:
+        print("Não existem transações disponíveis para exportação dentro deste período.")
+        return
+    file_path = write_transactions_to_csv(transactions)
+    return file_path
