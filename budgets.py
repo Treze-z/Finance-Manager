@@ -74,9 +74,23 @@ def get_budget_spending(sql_cursor, month, year):
         spent_amount = expense_totals.get(category, 0)
         available_amount = budget_amount - spent_amount
         used_percentage = Decimal(spent_amount) / Decimal(budget_amount) * 100
+        budget_status = get_budget_status(used_percentage)
         budget_spending.append({"category": category,
         "budget_amount": budget_amount,
         "spent_amount": spent_amount,
         "available_amount": available_amount,
-        "used_percentage": used_percentage})
+        "used_percentage": used_percentage,
+        "budget_status": budget_status})
     return budget_spending
+
+# classificação da situação do total de gastos do orçamento
+
+def get_budget_status(used_percentage):
+    if used_percentage < 80:
+        return "Dentro do orçamento"
+    elif used_percentage < 100:
+        return "Próximo do limite"
+    elif used_percentage == 100:
+        return "Limite atingido"
+    else:
+        return "Limite ultrapassado"
