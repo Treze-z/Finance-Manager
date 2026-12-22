@@ -2,9 +2,11 @@ from database import initialize_database, filter_transactions
 from transactions import register_transaction, edit_transaction, remove_transaction
 from display import display_main_menu, display_financial_summary, display_category_report, display_transactions, display_period_comparison, display_saved_budgets, display_budget_report
 from input_handlers import get_menu_option, select_option, get_report_month, get_report_year, get_date_range, get_transaction_type, get_search_term, get_filter_value, get_amount_range
-from constants import REPORT_OPTIONS, SEARCH_OPTIONS, BUDGET_OPTIONS
+from constants import REPORT_OPTIONS, SEARCH_OPTIONS, BUDGET_OPTIONS, EXPORT_BACKUP_OPTIONS
 from reports import get_month_range, get_year_range
 from budgets import register_budget, edit_budget, remove_budget, get_budget_spending
+from data_export import export_all_transactions, export_transactions_by_period
+from backup import create_database_backup
 
 # menu dos registros por período
 
@@ -88,7 +90,29 @@ def budget_menu(sql_connection, sql_cursor):
             budget_speding = get_budget_spending(sql_cursor, month_report, year_report)
             display_budget_report(budget_speding, month_report, year_report)
 
-            
+# menu do backup
+
+def export_backup_menu(sql_connection, sql_cursor):
+    while True:
+        export_option = select_option(EXPORT_BACKUP_OPTIONS, "Selecione uma opção de exportação e backup.")
+        if export_option == "Exportar todas as transações":
+            file_path = export_all_transactions(sql_cursor)
+            if file_path:
+                print("Exportação foi realizada com sucesso!")
+                print("Caminho:", file_path)
+        elif export_option == "Exportar transações por período":
+            start_date, end_date = get_date_range()
+            file_path = export_transactions_by_period(sql_cursor, start_date, end_date)
+            if file_path:
+                print("Exportação foi realizada com sucesso!")
+                print("Caminho:", file_path)
+        elif export_option == "Criar backup do banco de dados":
+            backup_path = create_database_backup(sql_connection)
+            if backup_path:
+                print("Backup foi realizado com sucesso!")
+                print("Caminho:", backup_path)
+        elif export_option == "Voltar ao menu principal":
+            break
 
 # começo do loop de novo registro
 

@@ -6,6 +6,13 @@ DATABASE_PATH = DATABASE_DIR / "finance_manager.db"
 EXPORTS_DIR = BASE_DIR / "Exports"
 BACKUPS_DIR = BASE_DIR / "Backups"
 
+EXPORT_BACKUP_OPTIONS = [
+    "Exportar todas as transações",
+    "Exportar transações por período",
+    "Criar backup do banco de dados",
+    "Voltar ao menu principal"
+]
+
 CSV_HEADERS = [
     "ID",
     "Descrição",

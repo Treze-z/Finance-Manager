@@ -14,7 +14,8 @@ def display_main_menu():
           "4. Excluir transação\n" \
           "5. Relatórios financeiros\n" \
           "6. Controle de orçamentos\n" \
-          "7. Sair\n")
+          "7. Exportação e backup de dados\n" \
+          "8. Sair\n")
 
 # função do display das informações cadastradas
 
