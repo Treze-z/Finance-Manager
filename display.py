@@ -1,7 +1,7 @@
 from database import get_saved_transactions
 from decimal import Decimal
 import datetime
-from reports import get_financial_summary, get_category_totals, get_category_percentages, sort_categories_by_amount
+from reports import get_financial_summary, get_category_totals, get_category_percentages, sort_categories_by_amount, compare_financial_periods
 
 # função do display do main menu
 
@@ -89,4 +89,46 @@ def display_transactions(transactions):
         display_date = datetime.datetime.strptime(current_transaction[5], "%Y-%m-%d")
         display_date = datetime.datetime.strftime(display_date, "%d/%m/%Y")
         print(f"ID: {current_transaction[0]}", current_transaction[1], f"{display_amount:.2f}", current_transaction[3], current_transaction[4].capitalize(), display_date, current_transaction[6]) # traz o indice da tables do SQL
-    
+
+# display do comparador de períodos
+
+def display_period_comparison(sql_cursor, first_start_date, first_end_date, second_start_date, second_end_date):
+    comparison = compare_financial_periods(sql_cursor, first_start_date, first_end_date, second_start_date, second_end_date)
+    if comparison is None:
+        return
+    first_display_start = datetime.date.fromisoformat(first_start_date).strftime("%d/%m/%Y")
+    first_display_end = datetime.date.fromisoformat(first_end_date).strftime("%d/%m/%Y")
+    second_display_start = datetime.date.fromisoformat(second_start_date).strftime("%d/%m/%Y")
+    second_display_end = datetime.date.fromisoformat(second_end_date).strftime("%d/%m/%Y")
+    print("Comparação entre períodos financeiros")
+    print()
+    print(f"Período A: {first_display_start} a {first_display_end}")
+    print(f"Período B: {second_display_start} a {second_display_end}")
+    indicators = {
+        "total_income": "Receitas",
+        "total_expenses": "Despesas",
+        "balance": "Saldo"
+    }
+    print(f"{'Indicador':<15}{'Período A':>20}{'Período B':>20}{'Diferença':>20}{'Variação':>15}")
+    for indicator_key, indicator_label in indicators.items():
+        first_value = comparison["first_summary"][indicator_key]
+        second_value = comparison["second_summary"][indicator_key]
+        difference = comparison["differences"][indicator_key]
+        percentage_change = comparison["percentage_changes"][indicator_key]
+        first_display_value = Decimal(first_value) / 100 
+        second_display_value = Decimal(second_value) / 100
+        display_difference = Decimal(difference) / 100
+        formatted_first_value = f"R$ {first_display_value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        formatted_second_value = f"R$ {second_display_value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        if display_difference > 0:
+            difference_sign = "+"
+        elif display_difference < 0:
+            difference_sign = "-"
+        else:
+            difference_sign = ""
+        formatted_difference = f"{difference_sign}R$ {abs(display_difference):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        if percentage_change is None:
+            formatted_percentage = "N/A"
+        else: 
+            formatted_percentage = f"{difference_sign}{abs(percentage_change):.2f}%".replace(".", ",")
+        print(f"{indicator_label:<15}{formatted_first_value:>20}{formatted_second_value:>20}{formatted_difference:>20}{formatted_percentage:>15}")
