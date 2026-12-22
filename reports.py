@@ -65,3 +65,41 @@ def sort_categories_by_amount(category_totals):
         return
     sorted_categories = sorted(category_totals.items(), key=lambda item: item[1], reverse=True)
     return sorted_categories
+
+# comparador de valores por período
+
+def compare_financial_periods(sql_cursor, first_start_date, first_end_date, second_start_date, second_end_date):
+    first_summary = get_financial_summary(sql_cursor, first_start_date, first_end_date)
+    second_summary = get_financial_summary(sql_cursor, second_start_date, second_end_date)
+    if first_summary is None or second_summary is None:
+        return
+    income_difference = second_summary["total_income"] - first_summary["total_income"]
+    expense_difference = second_summary["total_expenses"] - first_summary["total_expenses"]
+    balance_difference = second_summary["balance"] - first_summary["balance"]
+    income_percentage_change = calculate_percentage_change(first_summary["total_income"], income_difference)
+    expense_percentage_change = calculate_percentage_change(first_summary["total_expenses"], expense_difference)
+    balance_percentage_change = calculate_percentage_change(first_summary["balance"], balance_difference)
+    differences = {
+        "total_income": income_difference,
+        "total_expenses": expense_difference,
+        "balance": balance_difference
+    }
+    percentage_changes = {
+        "total_income": income_percentage_change,
+        "total_expenses": expense_percentage_change,
+        "balance": balance_percentage_change
+    }
+    period_comparison = {
+        "first_summary": first_summary,
+        "second_summary": second_summary,
+        "differences": differences,
+        "percentage_changes": percentage_changes
+    }
+    return period_comparison
+
+# cálculo da variação percentual
+
+def calculate_percentage_change(initial_value, difference):
+    if initial_value <= 0:
+        return None
+    return Decimal(difference) / initial_value * 100

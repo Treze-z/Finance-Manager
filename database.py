@@ -335,8 +335,8 @@ def filter_transactions(sql_cursor, search_term=None, transaction_type=None, cat
     query += " ORDER BY id ASC;"
     try:
         sql_cursor.execute(query, parameters)
-        fitered_transaction = sql_cursor.fetchall()
-        return fitered_transaction
+        fitered_transactions = sql_cursor.fetchall()
+        return fitered_transactions
     except sqlite3.Error as filter_error:
         print("Não foi possível aplicar esse filtro.")
         print("Erro:", filter_error)
