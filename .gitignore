@@ -222,12 +222,17 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-#database
+# database
 *.db
 *.db-journal
 *.db-wal
 *.db-shm
 
-#Exports and backups
+# Exports and backups
 /Exports/
 /Backups/
+
+# Diretórios
+.venv/
+.pytest_cache/
+__pycache__/
