@@ -1,6 +1,6 @@
 import conftest
 import pytest
-from database import insert_transaction, get_saved_transactions, get_transaction_by_id, update_transaction_field, update_transaction_type, delete_transaction
+from database import insert_transaction, get_saved_transactions, get_transaction_by_id, update_transaction_field, update_transaction_type, delete_transaction, get_financial_totals
 
 # teste de criação do database
 
@@ -336,3 +336,80 @@ def test_delete_transaction_database_error(populated_database, capsys):
     assert success is False
     assert transactions_before == transactions_after
     assert sql_connection.in_transaction is False
+
+# teste de banco vazio
+
+def test_get_financial_totals_empty_database(database_connection):
+    # Arrange
+    sql_connection, sql_cursor = database_connection
+    # Act
+    empty_database = get_financial_totals(sql_cursor)
+    # Assert
+    assert empty_database == (0, 0)
+
+# teste de banco populado
+
+def test_get_financial_totals_populated_database(populated_database):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    populated_test = get_financial_totals(sql_cursor)
+    # Assert
+    assert populated_test == (350000, 27050)
+
+# teste com somente receita e somente despesa
+
+@pytest.mark.parametrize("transaction_type, amount, expected_result", [
+    ("RECEITA", 250000, (250000, 0)),
+    ("DESPESA", 75000, (0, 75000))
+])
+def test_get_financial_totals_single_transaction_type(database_connection, transaction_type, amount, expected_result):
+    # Arrange
+    sql_connection, sql_cursor = database_connection
+    sql_cursor.execute("""INSERT INTO transactions
+    (description, amount, category, type, date, payment_method)
+    VALUES ('Transação de teste', ?, 'Outros', ?, '2026-01-10', 'Pix')""", (amount, transaction_type))
+    sql_connection.commit()
+    # Act
+    financial_totals = get_financial_totals(sql_cursor)
+    # Assert
+    assert financial_totals == expected_result
+
+# teste de valores altos
+
+@pytest.mark.parametrize("transaction_type, expected_result", [
+    ("RECEITA", (9223372036854775808, 0)),
+    ("DESPESA", (0, 9223372036854775808))
+])
+def test_get_financial_totals_integer_overflow(transaction_type, expected_result, database_connection):
+    # Arrange
+    sql_connection, sql_cursor = database_connection
+    sql_cursor.execute("""INSERT INTO transactions
+    (description, amount, category, type, date, payment_method)
+    VALUES
+    ('Valor máximo', 9223372036854775807, 'Outros', ?, '2026-01-10', 'Pix'),
+    ('Centavo adicional', 1, 'Outros', ?, '2026-01-11', 'Pix')""", (transaction_type, transaction_type))
+    sql_connection.commit()
+    # Act
+    financial_return = get_financial_totals(sql_cursor)
+    # Assert
+    assert financial_return == expected_result
+
+# teste de filtro por período e datas limite
+
+@pytest.mark.parametrize("start_date, end_date, expected_result", [
+    ("2026-01-01", "2026-01-31", (350000, 27050)),
+    ("2026-01-05", "2026-01-15", (350000, 27050)),
+    ("2026-01-05", "2026-01-05", (350000, 0)),
+    ("2026-01-10", "2026-01-10", (0, 15050)),
+    ("2026-01-10", "2026-01-15", (0, 27050)),
+    ("2026-01-06", "2026-01-14", (0, 15050)),
+    ("2026-02-01", "2026-02-28", (0,0))
+])
+def test_get_financial_totals_by_period(populated_database, start_date, end_date, expected_result):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    totals_by_period = get_financial_totals(sql_cursor, start_date, end_date)
+    # Assert
+    assert totals_by_period == expected_result
