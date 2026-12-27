@@ -413,3 +413,20 @@ def test_get_financial_totals_by_period(populated_database, start_date, end_date
     totals_by_period = get_financial_totals(sql_cursor, start_date, end_date)
     # Assert
     assert totals_by_period == expected_result
+
+# teste de períodos inválidos
+
+@pytest.mark.parametrize("start_date, end_date, expected_message", [
+    ("2026-01-01", None, "Não foi possível selecionar nenhum período."),
+    (None, "2026-01-31", "Não foi possível selecionar nenhum período."),
+    ("2026-01-31", "2026-01-01", "Por favor, selecione um período de datas válido.")
+])
+def test_get_financial_totals_invalid_period(populated_database, capsys, start_date, end_date, expected_message):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    function_return = get_financial_totals(sql_cursor, start_date, end_date)
+    captured = capsys.readouterr()
+    # Assert
+    assert expected_message in captured.out
+    assert function_return is None
