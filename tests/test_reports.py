@@ -1,4 +1,4 @@
-from reports import get_month_range, get_year_range, get_financial_summary, get_category_totals, get_category_percentages
+from reports import get_month_range, get_year_range, get_financial_summary, get_category_totals, get_category_percentages, sort_categories_by_amount
 import pytest
 from decimal import Decimal
 
@@ -121,3 +121,50 @@ def test_get_category_percentages(category_totals, expected_result):
     category_percentages = get_category_percentages(category_totals)
     # Assert
     assert category_percentages == expected_result
+
+# teste da função sort_categories_by_amount
+
+@pytest.mark.parametrize("category_totals, expected_result", [
+    ({"Moradia": 5000}, [("Moradia", 5000)]),
+    ({"Lazer": 1000, "Moradia": 5000}, [("Moradia", 5000), ("Lazer", 1000)]),
+    ({"Moradia": 5000, "Lazer": 1000}, [("Moradia", 5000), ("Lazer", 1000)]),
+    ({"Lazer": 2000, "Moradia": 5000, "Saúde": 1000}, [("Moradia", 5000), ("Lazer", 2000), ("Saúde", 1000)]),
+    ({"Lazer": 5000, "Moradia": 5000}, [("Lazer", 5000), ("Moradia", 5000)]),
+    ({}, [])
+])
+def test_sort_categories_by_amount(category_totals, expected_result):
+    # Act
+    sorted_categories = sort_categories_by_amount(category_totals)
+    # Assert
+    assert sorted_categories == expected_result
+
+# testes com entradas None
+
+def test_get_category_percentages_none(capsys):
+    # Act
+    percentages_none = get_category_percentages(None)
+    # Assert
+    captured = capsys.readouterr()
+    assert "Não foi possível apresentar essa informação." in captured.out
+    assert percentages_none is None
+
+def test_sort_categories_by_amount_none(capsys):
+    # Act
+    sorted_none = sort_categories_by_amount(None)
+    # Assert
+    captured = capsys.readouterr()
+    assert "Não foi possível apresentar essa informação." in captured.out
+    assert sorted_none is None
+
+def test_get_category_totals_invalid_period(populated_database, capsys):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    transaction_type = "DESPESA"
+    start_date = "2026-01-31"
+    end_date = "2026-01-01"
+    # Act
+    invalid_totals = get_category_totals(sql_cursor, transaction_type, start_date, end_date)
+    # Assert
+    captured = capsys.readouterr()
+    assert "Por favor, selecione uma data válida." in captured.out
+    assert invalid_totals is None
