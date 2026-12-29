@@ -1,6 +1,6 @@
 import conftest
 import pytest
-from database import insert_transaction, get_saved_transactions, get_transaction_by_id, update_transaction_field, update_transaction_type, delete_transaction, get_financial_totals
+from database import insert_transaction, get_saved_transactions, get_transaction_by_id, update_transaction_field, update_transaction_type, delete_transaction, get_financial_totals, filter_transactions
 
 # teste de criação do database
 
@@ -430,3 +430,170 @@ def test_get_financial_totals_invalid_period(populated_database, capsys, start_d
     # Assert
     assert expected_message in captured.out
     assert function_return is None
+
+# teste de pesquisa por descrição
+
+@pytest.mark.parametrize("search_term, expected_ids", [
+    ("Supermercado", [20]),
+    ("mercado", [20]),
+    ("MERCADO", [20]),
+    ("Salário", [10]),
+    ("mensal", [10]),
+    ("luz", [30]),
+    ("o", [10, 20, 30]),
+    ("Farmácia", [])
+])
+def test_filter_transactions_by_description(populated_database, search_term, expected_ids):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    filtered_transactions = filter_transactions(sql_cursor, search_term)
+    transaction_ids = [transaction[0] for transaction in filtered_transactions]
+    # Assert
+    assert transaction_ids == expected_ids
+
+# teste de pesquisa com caracteres especiais
+
+@pytest.mark.parametrize("search_term, expected_ids", [
+    ("%", [40, 90]),
+    ("_", [60, 90]),
+    ("!", [80, 90]),
+    ("10%", [40]),
+    ("Produto_A", [60]),
+    ("!%_", [90]),
+    ("!!", [])
+])
+def test_filter_transactions_special_characters(populated_database, search_term, expected_ids):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    sql_cursor.execute("""INSERT INTO transactions
+    (id, description, amount, category, type, date, payment_method)
+    VALUES
+    (40, 'Desconto 10%', 1500, 'Compras', 'DESPESA', '2026-01-16', 'Pix'),
+    (50, 'Desconto 100', 2000, 'Compras', 'DESPESA', '2026-01-17', 'Pix'),
+    (60, 'Produto_A', 3000, 'Compras', 'DESPESA', '2026-01-18', 'Pix'),
+    (70, 'ProdutoXA', 4000, 'Compras', 'DESPESA', '2026-01-19', 'Pix'),
+    (80, 'Oferta!', 5000, 'Compras', 'DESPESA', '2026-01-20', 'Pix'),
+    (90, 'Cupom!%_VIP', 6000, 'Compras', 'DESPESA', '2026-01-21', 'Pix')""")
+    sql_connection.commit()
+    # Act
+    special_search = filter_transactions(sql_cursor, search_term)
+    transaction_ids = [transaction[0] for transaction in special_search]
+    # Assert
+    assert transaction_ids == expected_ids
+
+# teste de filtro por tipo, categoria e método de pagamento
+
+@pytest.mark.parametrize("filters, expected_ids", [
+    ({"transaction_type": "RECEITA"}, [10]),
+    ({"transaction_type": "DESPESA"}, [20, 30]),
+    ({"category": "Salário"}, [10]),
+    ({"category": "Alimentação"}, [20]),
+    ({"category": "Moradia"}, [30]),
+    ({"category": "Educação"}, []),
+    ({"payment_method": "Pix"}, [20, 30]),
+    ({"payment_method": "Transferência bancária"}, [10]),
+    ({"payment_method": "Dinheiro"}, [])
+])
+def test_filter_transactions_by_field(populated_database, filters, expected_ids):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    filtered_transactions = filter_transactions(sql_cursor, **filters)
+    transaction_ids = [transaction[0] for transaction in filtered_transactions]
+    # Assert
+    assert transaction_ids == expected_ids
+
+@pytest.mark.parametrize("filters, expected_ids", [
+    ({"start_date": "2026-01-01", "end_date": "2026-01-31"}, [10, 20, 30]),
+    ({"start_date": "2026-01-05", "end_date": "2026-01-15"}, [10, 20, 30]),
+    ({"start_date": "2026-01-05", "end_date": "2026-01-05"}, [10]),
+    ({"start_date": "2026-01-10", "end_date": "2026-01-10"}, [20]),
+    ({"start_date": "2026-01-10", "end_date": "2026-01-15"}, [20, 30]),
+    ({"start_date": "2026-01-06", "end_date": "2026-01-14"}, [20]),
+    ({"start_date": "2026-02-01", "end_date": "2026-02-28"}, [])
+])
+def test_filter_transactions_by_period(populated_database, filters, expected_ids):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    filtered_period = filter_transactions(sql_cursor, **filters)
+    transaction_ids = [transaction[0] for transaction in filtered_period]
+    # Assert
+    assert transaction_ids == expected_ids
+
+@pytest.mark.parametrize("filters, expected_ids", [
+    ({"min_amount": 1, "max_amount": 350000}, [10, 20, 30]),
+    ({"min_amount": 12000, "max_amount": 15050}, [20, 30]),
+    ({"min_amount": 12000, "max_amount": 12000}, [30]),
+    ({"min_amount": 15050, "max_amount": 15050}, [20]),
+    ({"min_amount": 350000, "max_amount": 350000}, [10]),
+    ({"min_amount": 12001, "max_amount": 15049}, []),
+    ({"min_amount": 15051, "max_amount": 350000}, [10]),
+    ({"min_amount": 1, "max_amount": 11999}, [])
+])
+def test_filter_transactions_by_amount(populated_database, filters, expected_ids):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    filtered_amount = filter_transactions(sql_cursor, **filters)
+    transaction_ids = [transaction[0] for transaction in filtered_amount]
+    # Assert
+    assert transaction_ids == expected_ids
+
+# teste de múltiplos filtros
+
+@pytest.mark.parametrize("filters, expected_ids", [
+    ({"transaction_type": "DESPESA", "payment_method": "Pix"}, [20, 30]),
+    ({"transaction_type": "RECEITA", "payment_method": "Pix"}, []),
+    ({"transaction_type": "DESPESA", "category": "Alimentação"}, [20]),
+    ({"transaction_type": "RECEITA", "category": "Salário", "payment_method": "Transferência bancária"}, [10]),
+    ({"payment_method": "Pix", "min_amount": 15000, "max_amount": 350000}, [20]),
+    ({"transaction_type": "DESPESA", "start_date": "2026-01-01", "end_date": "2026-01-12"}, [20]),
+    ({"search_term": "luz", "category": "Moradia", "payment_method": "Pix"}, [30]),
+    ({"search_term": "mercado", "transaction_type": "RECEITA"}, []),
+    ({"transaction_type": "DESPESA", "payment_method": "Pix", "min_amount": 10000, "max_amount": 13000, "start_date": "2026-01-01", "end_date": "2026-01-31"}, [30]),
+    ({}, [10, 20, 30])
+])
+def test_filter_transactions_combined_filters(populated_database, filters, expected_ids):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    combined_filters = filter_transactions(sql_cursor, **filters)
+    transaction_ids = [transaction[0] for transaction in combined_filters]
+    # Assert
+    assert transaction_ids == expected_ids
+
+# teste de filtros inválidos
+
+@pytest.mark.parametrize("filters, expected_message", [
+    ({"start_date": "2026-01-01"}, "Por favor, selecione um período válido."),
+    ({"end_date": "2026-01-31"}, "Por favor, selecione um período válido."),
+    ({"start_date": "2026-01-31", "end_date": "2026-01-01"}, "Por favor, selecione um período válido."),
+    ({"min_amount": 1000}, "Por favor, selecione um valor válido."),
+    ({"max_amount": 5000}, "Por favor, selecione um valor válido."),
+    ({"min_amount": 5000, "max_amount": 1000}, "Por favor, selecione um intervalo válido.")
+])
+def test_filter_transactions_invalid_filters(populated_database, capsys, filters, expected_message):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    invalid_filter = filter_transactions(sql_cursor, **filters)
+    captured = capsys.readouterr()
+    # Assert
+    assert invalid_filter is None
+    assert expected_message in captured.out
+
+# teste de erro no banco de dados
+
+def test_filter_transactions_database_error(database_connection, capsys):
+    # Arrange
+    sql_connection, sql_cursor = database_connection
+    new_cursor = sql_connection.cursor()
+    new_cursor.close()
+    # Act
+    database_filter = filter_transactions(new_cursor)
+    captured = capsys.readouterr()
+    # Assert
+    assert database_filter is None
+    assert "Não foi possível aplicar esse filtro." in captured.out
