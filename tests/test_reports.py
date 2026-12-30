@@ -1,4 +1,4 @@
-from reports import get_month_range, get_year_range, get_financial_summary, get_category_totals, get_category_percentages, sort_categories_by_amount
+from reports import get_month_range, get_year_range, get_financial_summary, get_category_totals, get_category_percentages, sort_categories_by_amount, calculate_percentage_change, compare_financial_periods
 import pytest
 from decimal import Decimal
 
@@ -168,3 +168,132 @@ def test_get_category_totals_invalid_period(populated_database, capsys):
     captured = capsys.readouterr()
     assert "Por favor, selecione uma data válida." in captured.out
     assert invalid_totals is None
+
+# teste das variações percentuais
+
+@pytest.mark.parametrize("initial_value, difference, expected_result", [
+    (10000, 5000, Decimal(50)),
+    (10000, -5000, Decimal(-50)),
+    (10000, 0, Decimal(0)),
+    (10000, 10000, Decimal(100)),
+    (10000, -10000, Decimal(-100)),
+    (10000, 15000, Decimal(150)),
+    (8000, 1000, Decimal("12.5")),
+    (0, 5000, None),
+    (0, 0, None),
+    (-10000, 5000, None)
+])
+def test_calculate_percentage_change(initial_value, difference, expected_result):
+    # Act
+    percentage_change = calculate_percentage_change(initial_value, difference)
+    # Assert
+    assert percentage_change == expected_result
+
+# teste de comparação entre períodos com e sem movimentações
+
+def test_compare_financial_periods_with_transactions(database_connection):
+    # Arrange
+    sql_connection, sql_cursor = database_connection
+    sql_cursor.execute("""INSERT INTO transactions
+    (description, amount, category, type, date, payment_method)
+    VALUES
+    ('Salário janeiro', 200000, 'Salário', 'RECEITA', '2026-01-05', 'Pix'),
+    ('Aluguel janeiro', 80000, 'Moradia', 'DESPESA', '2026-01-10', 'Pix'),
+    ('Salário fevereiro', 250000, 'Salário', 'RECEITA', '2026-02-05', 'Pix'),
+    ('Aluguel fevereiro', 70000, 'Moradia', 'DESPESA', '2026-02-10', 'Pix')""")
+    sql_connection.commit()
+    first_start_date = "2026-01-01"
+    first_end_date = "2026-01-31"
+    second_start_date = "2026-02-01"
+    second_end_date = "2026-02-28"
+    expected_result = {"first_summary": {
+        "total_income": 200000,
+        "total_expenses": 80000,
+        "balance": 120000
+        },
+        "second_summary": {
+        "total_income": 250000,
+        "total_expenses": 70000,
+        "balance": 180000
+        },
+        "differences": {
+        "total_income": 50000,
+        "total_expenses": -10000,
+        "balance": 60000
+        },
+        "percentage_changes": {
+        "total_income": Decimal(25),
+        "total_expenses": Decimal("-12.5"),
+        "balance": Decimal(50)
+        }
+    }
+    # Act
+    period_comparison = compare_financial_periods(sql_cursor, first_start_date, first_end_date, second_start_date, second_end_date)
+    # Assert
+    assert period_comparison == expected_result
+
+@pytest.mark.parametrize("first_start_date, first_end_date, second_start_date, second_end_date, expected_differences, expected_percentages", [
+    ("2025-12-01", "2025-12-31", "2026-01-01", "2026-01-31", 
+     {"total_income": 350000, "total_expenses": 27050, "balance": 322950},
+     {"total_income": None, "total_expenses": None, "balance": None}),
+    ("2026-01-01", "2026-01-31", "2026-02-01", "2026-02-28",
+     {"total_income": -350000, "total_expenses": -27050, "balance": -322950},
+     {"total_income": Decimal(-100), "total_expenses": Decimal(-100), "balance": Decimal(-100)}),
+    ("2026-02-01", "2026-02-28", "2026-03-01", "2026-03-31",
+     {"total_income": 0, "total_expenses": 0, "balance": 0},
+     {"total_income": None, "total_expenses": None, "balance": None})
+])
+def test_compare_financial_periods_without_transactions(populated_database, first_start_date, first_end_date, second_start_date, second_end_date, expected_differences, expected_percentages):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    period_comparison = compare_financial_periods(sql_cursor, first_start_date, first_end_date, second_start_date, second_end_date)
+    # Assert
+    assert period_comparison["differences"] == expected_differences
+    assert period_comparison["percentage_changes"] == expected_percentages
+
+# teste de comparação de saldos negativos e zerados
+
+@pytest.mark.parametrize("first_start_date, first_end_date, second_start_date, second_end_date, expected_difference, expected_percentage", [
+    ("2026-01-01", "2026-01-31", "2026-02-01", "2026-02-28", 10000, None),
+    ("2026-01-01", "2026-01-31", "2026-03-01", "2026-03-31", 20000, None),
+    ("2026-02-01", "2026-02-28", "2026-03-01", "2026-03-31", 10000, None),
+    ("2026-03-01", "2026-03-31", "2026-04-01", "2026-04-30", -20000, Decimal(-200)),
+    ("2026-01-01", "2026-01-31", "2026-04-01", "2026-04-30", 0, None),
+])
+def test_compare_financial_periods_balance_changes(database_connection, first_start_date, first_end_date, second_start_date, second_end_date, expected_difference, expected_percentage):
+    # Arrange
+    sql_connection, sql_cursor = database_connection
+    sql_cursor.execute("""INSERT INTO transactions
+    (description, amount, category, type, date, payment_method)
+    VALUES
+    ('Salário janeiro', 10000, 'Salário', 'RECEITA', '2026-01-05', 'Pix'),
+    ('Aluguel janeiro', 20000, 'Moradia', 'DESPESA', '2026-01-10', 'Pix'),
+    ('Salário fevereiro', 20000, 'Salário', 'RECEITA', '2026-02-05', 'Pix'),
+    ('Aluguel fevereiro', 20000, 'Moradia', 'DESPESA', '2026-02-10', 'Pix'),
+    ('Salário março', 30000, 'Salário', 'RECEITA', '2026-03-05', 'Pix'),
+    ('Aluguel março', 20000, 'Moradia', 'DESPESA', '2026-03-10', 'Pix'),
+    ('Salário abril', 10000, 'Salário', 'RECEITA', '2026-04-05', 'Pix'),
+    ('Aluguel abril', 20000, 'Moradia', 'DESPESA', '2026-04-10', 'Pix')""")
+    sql_connection.commit()
+    # Act
+    period_comparison = compare_financial_periods(sql_cursor, first_start_date, first_end_date, second_start_date, second_end_date)
+    # Assert
+    assert period_comparison["differences"]["balance"] == expected_difference
+    assert period_comparison["percentage_changes"]["balance"] == expected_percentage
+
+# teste de comparação de períodos inválidos
+
+@pytest.mark.parametrize("first_start_date, first_end_date, second_start_date, second_end_date", [
+    ("2026-01-31", "2026-01-01", "2026-02-01", "2026-02-28"),
+    ("2026-01-01", "2026-01-31", "2026-02-28", "2026-02-01"),
+    (None, "2026-01-31", "2026-02-01", "2026-02-28"),
+    ("2026-01-01", "2026-01-31", "2026-02-01", None),
+])
+def test_compare_financial_periods_invalid_dates(populated_database, first_start_date, first_end_date, second_start_date, second_end_date):
+    # Arrange
+    sql_connection, sql_cursor = populated_database
+    # Act
+    period_comparison = compare_financial_periods(sql_cursor, first_start_date, first_end_date, second_start_date, second_end_date)
+    # Assert
+    assert period_comparison is None
