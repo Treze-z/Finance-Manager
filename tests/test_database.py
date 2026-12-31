@@ -1,7 +1,7 @@
 import conftest
 import pytest
-from database import insert_transaction, get_saved_transactions, get_transaction_by_id, update_transaction_field, update_transaction_type, delete_transaction, get_financial_totals, filter_transactions
-
+from database import insert_transaction, get_saved_transactions, get_transaction_by_id, update_transaction_field, update_transaction_type, delete_transaction, get_financial_totals, filter_transactions, insert_budget, get_budgets_by_period, get_budget_by_id, update_budget, delete_budget
+from budgets import get_budgets_by_period, get_budget_by_id
 # teste de criação do database
 
 @pytest.mark.parametrize("table_name", [
@@ -597,3 +597,277 @@ def test_filter_transactions_database_error(database_connection, capsys):
     # Assert
     assert database_filter is None
     assert "Não foi possível aplicar esse filtro." in captured.out
+
+# teste de cadastro de orçamentos válidos, inválidos e duplicados
+
+@pytest.mark.parametrize("budget_data", [
+    ("Moradia", 150000, 1, 2026),
+    ("Alimentação", 50000, 6, 2026),
+    ("Lazer", 1, 12, 2026),
+    ("Transporte", 25000, 1, 1),
+    ("Saúde", 30000, 12, 9999),
+    ("Educação", 9223372036854775807, 5, 2026)
+])
+def test_insert_budget_valid_data(database_connection, budget_data):
+    # Arrange
+    sql_connection, sql_cursor = database_connection
+    # Act
+    success = insert_budget(sql_connection, sql_cursor, *budget_data)
+    sql_cursor.execute("""SELECT category, amount, month, year
+    FROM budgets""")
+    saved_budgets = sql_cursor.fetchall()
+    # Assert
+    assert success is True
+    assert saved_budgets == [budget_data]
+    assert sql_connection.in_transaction is False
+
+@pytest.mark.parametrize("budget_data", [
+    (None, 150000, 1, 2026),
+    ("Moradia", None, 1, 2026),
+    ("Moradia", 0, 1, 2026),
+    ("Moradia", -100, 1, 2026),
+    ("Moradia", 150.50, 1, 2026),
+    ("Moradia", 150000, None, 2026),
+    ("Moradia", 150000, 0, 2026),
+    ("Moradia", 150000, 13, 2026),
+    ("Moradia", 150000, 1.5, 2026),
+    ("Moradia", 150000, 1, None),
+    ("Moradia", 150000, 1, 0),
+    ("Moradia", 150000, 1, 10000),
+    ("Moradia", 150000, 1, 2026.5)
+])
+def test_insert_budget_invalid_data(database_connection, budget_data, capsys):
+    # Arrange
+    sql_connection, sql_cursor = database_connection
+    # Act
+    success = insert_budget(sql_connection, sql_cursor, *budget_data)
+    sql_cursor.execute("""SELECT category, amount, month, year
+    FROM budgets""")
+    saved_budgets = sql_cursor.fetchall()
+    captured = capsys.readouterr()
+    # Assert
+    assert success is False
+    assert saved_budgets == []
+    assert sql_connection.in_transaction is False
+    assert "Por favor, insira um valor válido." in captured.out
+
+def test_insert_budget_duplicate(database_connection, capsys):
+    # Arrange
+    sql_connection, sql_cursor = database_connection
+    sql_cursor.execute("""INSERT INTO budgets (category, amount, month, year)
+    VALUES ('Moradia', 150000, 1, 2026)""")
+    sql_connection.commit()
+    # Act
+    success = insert_budget(sql_connection, sql_cursor, "Moradia", 200000, 1, 2026)
+    sql_cursor.execute("""SELECT category, amount, month, year
+    FROM budgets""")
+    saved_budgets = sql_cursor.fetchall()
+    captured = capsys.readouterr()
+    # Assert
+    assert success is False
+    assert saved_budgets == [("Moradia", 150000, 1, 2026)]
+    assert sql_connection.in_transaction is False
+    assert "Já existe um orçamento para essa categoria no mês e ano selecionados." in captured.out
+
+# teste de recuperação de orçamentos
+
+@pytest.mark.parametrize("month, year, expected_ids", [
+    (1, 2026, [10, 20, 30]),
+    (2, 2026, [40]),
+    (1, 2025, [50]),
+    (3, 2026, []),
+])
+def test_get_budgets_by_period(populated_budgets, month, year, expected_ids):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    # Act
+    saved_budgets = get_budgets_by_period(sql_cursor, month, year)
+    budget_ids = [budget[0] for budget in saved_budgets]
+    # Assert
+    assert budget_ids == expected_ids
+
+# teste de recuperação por id válidas e inválidas
+
+@pytest.mark.parametrize("budget_id, month, year, expected_result", [
+    (10, 1, 2026, (10, "Alimentação", 25000, 1, 2026)),
+    (20, 1, 2026, (20, "Moradia", 20000, 1, 2026)),
+    (40, 2, 2026, (40, "Moradia", 30000, 2, 2026)),
+    (999, 1, 2026, None),
+    (10, 2, 2026, None),
+    (10, 1, 2025, None),
+])
+def test_get_budget_by_id(budget_id, month, year, expected_result, populated_budgets):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    # Act
+    selected_budget = get_budget_by_id(sql_cursor, budget_id, month, year)
+    # Assert
+    assert selected_budget == expected_result
+
+# teste de atualização de orçamento
+
+@pytest.mark.parametrize("budget_id, amount, month, year", [
+    (10, 35000, 1, 2026),
+    (20, 1, 1, 2026),
+    (40, 50000, 2, 2026),
+    (50, 9223372036854775807, 1, 2025),
+])
+def test_update_budget_valid_data(populated_budgets, budget_id, amount, month, year):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    # Act
+    success = update_budget(sql_connection, sql_cursor, budget_id, amount, month, year)
+    sql_cursor.execute("""SELECT amount FROM budgets WHERE id = ?""", (budget_id,))
+    updated_amount = sql_cursor.fetchone()
+    # Assert
+    assert success is True
+    assert updated_amount == (amount,)
+    assert sql_connection.in_transaction is False
+
+@pytest.mark.parametrize("budget_id, amount, month, year", [
+    (999, 35000, 1, 2026),
+    (10, 35000, 2, 2026),
+    (10, 35000, 1, 2025),
+    (10, 0, 1, 2026),
+    (10, -100, 1, 2026),
+    (10, 100.50, 1, 2026),
+    (10, None, 1, 2026)
+])
+def test_update_budget_invalid_data(populated_budgets, budget_id, amount, month, year):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_before = sql_cursor.fetchall()
+    # Act
+    success = update_budget(sql_connection, sql_cursor, budget_id, amount, month, year)
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_after = sql_cursor.fetchall()
+    # Assert
+    assert success is False
+    assert budgets_before == budgets_after
+    assert sql_connection.in_transaction is False
+
+# teste de exclusão do orçamento
+
+@pytest.mark.parametrize("budget_id, month, year, expected_ids", [
+    (10, 1, 2026, [20, 30, 40, 50]),
+    (40, 2, 2026, [10, 20, 30, 50]),
+    (50, 1, 2025, [10, 20, 30, 40])
+])
+def test_delete_budget_valid_data(populated_budgets, budget_id, month, year, expected_ids):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    # Act
+    success = delete_budget(sql_connection, sql_cursor, budget_id, month, year)
+    sql_cursor.execute("""SELECT id FROM budgets ORDER BY id ASC""")
+    remaining_budgets = sql_cursor.fetchall()
+    budget_ids = [budget[0] for budget in remaining_budgets]
+    # Assert
+    assert success is True
+    assert budget_ids == expected_ids
+    assert sql_connection.in_transaction is False
+
+@pytest.mark.parametrize("budget_id, month, year", [
+    (999, 1, 2026),
+    (10, 2, 2026),
+    (10, 1, 2025)
+])
+def test_delete_budget_invalid_data(populated_budgets, capsys, budget_id, month, year):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_before = sql_cursor.fetchall()
+    # Act
+    success = delete_budget(sql_connection, sql_cursor, budget_id, month, year)
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_after = sql_cursor.fetchall()
+    captured = capsys.readouterr()
+    # Assert
+    assert success is False
+    assert budgets_before == budgets_after
+    assert sql_connection.in_transaction is False
+    assert "Orçamento não encontrado." in captured.out
+
+# testes de erros de leitura
+
+def test_get_budgets_by_period_database_error(populated_budgets, capsys):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    month = 1
+    year = 2026
+    new_cursor = sql_connection.cursor()
+    new_cursor.close()
+    # Act
+    period_error = get_budgets_by_period(new_cursor, month, year)
+    captured = capsys.readouterr()
+    # Assert
+    assert period_error is None
+    assert "Não foi possível recuperar seus orçamentos" in captured.out
+
+def test_budget_by_id_database_error(populated_budgets, capsys):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    budget_id = 10
+    month = 1
+    year = 2026
+    new_cursor = sql_connection.cursor()
+    new_cursor.close()
+    # Act
+    id_error = get_budget_by_id(new_cursor, budget_id, month, year)
+    captured = capsys.readouterr()
+    # Assert
+    assert id_error is None
+    assert "Não foi possível localizar o orçamento." in captured.out
+
+# testes de erros de escrita
+
+def test_insert_budget_database_error(populated_budgets, capsys):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_before = sql_cursor.fetchall()
+    sql_cursor.execute("""PRAGMA query_only = ON;""")
+    # Act
+    success = insert_budget(sql_connection, sql_cursor, "Educação", 50000, 1, 2026)
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_after = sql_cursor.fetchall()
+    # Assert
+    captured = capsys.readouterr()
+    assert "Falha ao cadastrar o orçamento." in captured.out
+    assert success is False
+    assert budgets_before == budgets_after
+    assert sql_connection.in_transaction is False
+
+def test_update_budget_database_error(populated_budgets, capsys):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_before = sql_cursor.fetchall()
+    sql_cursor.execute("""PRAGMA query_only = ON;""")
+    # Act
+    success = update_budget(sql_connection, sql_cursor, 10, 35000, 1, 2026)
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_after = sql_cursor.fetchall()
+    # Assert
+    captured = capsys.readouterr()
+    assert "Não foi possível realizar a mudança." in captured.out
+    assert success is False
+    assert budgets_before == budgets_after
+    assert sql_connection.in_transaction is False
+
+def test_delete_budget_database_error(populated_budgets, capsys):
+    # Arrange
+    sql_connection, sql_cursor = populated_budgets
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_before = sql_cursor.fetchall()
+    sql_cursor.execute("""PRAGMA query_only = ON;""")
+    # Act
+    success = delete_budget(sql_connection, sql_cursor, 10, 1, 2026)
+    sql_cursor.execute("""SELECT * FROM budgets ORDER BY id ASC""")
+    budgets_after = sql_cursor.fetchall()
+    # Assert
+    captured = capsys.readouterr()
+    assert "Não foi possível deletar o orçamento" in captured.out
+    assert success is False
+    assert budgets_before == budgets_after
+    assert sql_connection.in_transaction is False
