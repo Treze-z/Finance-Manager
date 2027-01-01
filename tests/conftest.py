@@ -1,6 +1,7 @@
 import pytest
 import database
-
+import data_export
+import backup
 
 # fixture conexão com o database temporário
 
@@ -48,3 +49,20 @@ def populated_budgets(populated_database):
     sql_connection.commit()
     return sql_connection, sql_cursor
 
+# quarta fixture para exportação de dados
+
+@pytest.fixture
+def temporary_exports_directory(monkeypatch, tmp_path):
+    # Setup
+    exports_directory = tmp_path / "Exports"
+    monkeypatch.setattr(data_export, "EXPORTS_DIR", exports_directory)
+    return exports_directory
+
+# quinta fixture para backup de dados
+
+@pytest.fixture
+def temporary_backups_directory(monkeypatch, tmp_path):
+    # Setup
+    backups_directory = tmp_path / "Backups"
+    monkeypatch.setattr(backup, "BACKUPS_DIR", backups_directory)
+    return backups_directory
