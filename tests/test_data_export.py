@@ -192,3 +192,22 @@ def test_write_transactions_to_csv_file_exists(temporary_exports_directory, monk
     assert original_content == first_file_path.read_bytes()
     assert len(list(temporary_exports_directory.iterdir())) == 1
     assert "Já existe um arquivo ou diretório com este nome." in captured.out
+
+# simulação de erro de escrita de CSV
+
+def test_write_transactions_to_csv_csv_error(monkeypatch, temporary_exports_directory, capsys):
+    # Arrange
+    transactions = [
+        (1, "Supermercado", 15050, "Alimentação", "DESPESA", "2026-01-10", "Pix")
+    ]
+    def simulate_csv_error(*args, **kwargs):
+        raise csv.Error("Erro de escrita CSV")
+    monkeypatch.setattr(data_export.csv, "writer", simulate_csv_error)
+    # Act
+    file_path = write_transactions_to_csv(transactions)
+    captured = capsys.readouterr()
+    # Assert
+    assert file_path is None
+    assert temporary_exports_directory.exists()
+    assert list(temporary_exports_directory.iterdir()) == []
+    assert "Ocorreu um erro ao escrever os dados no arquivo CSV." in captured.out
